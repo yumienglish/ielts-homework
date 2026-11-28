@@ -1477,7 +1477,9 @@ function walletState_(acc) {
   const led = ledger_(acc.user);
   const today = Utilities.formatDate(new Date(), TIMEZONE, 'yyyy-MM-dd');
   const extra = led.reduce((s, r) => s + r.coins, 0);
-  const owned = led.filter(r => r.item).map(r => r.item);
+  // tài khoản thử (TESTERS) có sẵn MỌI món của mọi bộ nhân vật để cô xem hình ảnh – không ghi sổ Vi, không ảnh hưởng học sinh
+  const owned = led.filter(r => r.item).map(r => r.item)
+    .concat(TESTERS.indexOf(acc.user) >= 0 ? [].concat.apply([], Object.keys(AV_CATALOG).map(s => Object.keys(AV_CATALOG[s]))) : []);
   const chestsEarned = Math.floor(st.lessons / 5) + Math.floor(st.perfect / 3);
   const chestsUsed = led.filter(r => r.type === 'rương-tặng').length;
   return {
