@@ -74,6 +74,10 @@ main{max-width:860px;margin:-30px auto 0;padding:0 clamp(12px,3vw,32px) 60px;pos
 /* ============ IELTS Foundation – sảnh chính (thay trang mục lục cũ) ============
    Thêm bài mới: thêm 1 dòng vào LESSONS (bài mới nhất đặt ở CUỐI mảng; sảnh tự xếp bài mới nhất lên đầu).
    key = khoá localStorage của trang bài đó (để đọc trạng thái: chưa làm / đang làm / làm lại / xong + điểm). */
+/* MỞ TUẦN: bài có wk > OPEN_WK chỉ hiện với tài khoản tester (cô xem + test trước); học sinh chưa thấy.
+   Mở cho học sinh = tăng OPEN_WK lên (vd 4). */
+const OPEN_WK = 3;
+const TESTERS = ['thedukeofgamers'];
 const LESSONS = [
   {n:1, kind:'Unit',       icon:'🎧', href:'unit-01-ms-foundation-ls/', key:'btvn-unit01-ms-foundation-ls-v1', code:'Unit 1 · MS Foundation', title:'Daily routines', desc:'Listen, match, put words in order, speak'},
   {n:2, kind:'Grammar',    icon:'✏️', href:'grammar/', key:'btvn-unit02-present-simple-v1', code:'Grammar', title:'Present Simple (I do / work / like…)', desc:'Drag and drop, fill in, ask questions'},
@@ -110,17 +114,20 @@ function render(){
   const av = okAv(me.av) ? me.av : okAv(acc) ? acc : '🙂';
   const avHtml = /^data:image\//.test(av) ? `<img class="pav" src="${av}" alt="">`
     : !okAv(me.av) && /^[a-z0-9]+:\{/.test(acc) && YA && YA.avatarHtml ? `<span class="pav pchar">${YA.avatarHtml(acc, m.name)}</span>` : `<span class="pav">${esc(av)}</span>`;
-  const st = LESSONS.map(L => ({L, s:stateOf(L)}));
+  const TEST = !!(m && TESTERS.includes(String(m.user || '').toLowerCase()));
+  const isLocked = L => !!L.wk && L.wk > OPEN_WK;
+  const LS = LESSONS.filter(L => !isLocked(L) || TEST); // học sinh: chỉ thấy bài đã mở
+  const st = LS.map(L => ({L, s:stateOf(L)}));
   const done = st.filter(x => x.s.st === 'done'), starSum = done.reduce((a, x) => a + x.s.stars, 0);
-  const newest = LESSONS[LESSONS.length - 1].n;
-  const nowWk = LESSONS[LESSONS.length - 1].wk, isNow = L => L.n === newest || (!!nowWk && L.wk === nowWk); // các bài cùng tuần mới nhất đều là THIS WEEK
+  const newest = LS[LS.length - 1].n;
+  const nowWk = LS[LS.length - 1].wk, isNow = L => L.n === newest || (!!nowWk && L.wk === nowWk); // các bài cùng tuần mới nhất đều là THIS WEEK
   const cards = st.slice().reverse().map(({L, s}) => {
     const tag = s.st === 'done' ? `<span class="tag ok">${stars(s.stars)} ${s.score}</span>` : s.st === 'fix' ? '<span class="tag warn">✏️ Fix your mistakes</span>'
       : s.st === 'progress' ? '<span class="tag">⏳ In progress</span>' : '<span class="tag new">🆕 New</span>';
     const btn = s.st === 'done' ? 'REVIEW' : s.st === 'fix' ? 'FIX ✏️' : s.st === 'progress' ? 'CONTINUE ▶' : 'PLAY ▶';
     return `<a class="card lesson${s.st === 'done' ? ' done' : ''}${isNow(L) ? ' now' : ''}" href="${L.href}">
       <div class="lnum k-${L.kind.toLowerCase()}">${L.icon}</div>
-      <div class="linfo"><div class="lt">LESSON ${L.n} · ${esc(L.code).toUpperCase()}${isNow(L) ? ' · <span class="nowtag">THIS WEEK</span>' : ''}</div>
+      <div class="linfo"><div class="lt">LESSON ${L.n} · ${esc(L.code).toUpperCase()}${isNow(L) ? ' · <span class="nowtag">THIS WEEK</span>' : ''}${isLocked(L) ? ' · 🔒 TEST ONLY' : ''}</div>
         <div class="ln">${esc(L.title)}</div><div class="ld">${esc(L.desc)}</div><div class="ls">${tag}</div></div>
       <span class="play">${btn}</span></a>`;
   }).join('');
@@ -129,7 +136,7 @@ function render(){
       ${m && m.cls ? `<div class="pcls">Class ${esc(m.cls)}</div>` : ''}
       <p class="hiline">${HI[Math.floor(Math.random() * HI.length)]}</p>
       <div class="stats">
-        <div class="stat"><b>🏁 ${done.length}/${LESSONS.length}</b><span>lessons done</span></div>
+        <div class="stat"><b>🏁 ${done.length}/${LS.length}</b><span>lessons done</span></div>
         <div class="stat"><b>⭐ ${starSum}</b><span>stars</span></div>
         <div class="stat"><b>✏️ ${st.filter(x => x.s.st === 'fix').length}</b><span>to fix</span></div>
       </div>
