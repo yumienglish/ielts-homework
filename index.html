@@ -79,6 +79,9 @@ const LESSONS = [
   {n:2, kind:'Grammar',    icon:'✏️', href:'grammar/', key:'btvn-unit02-present-simple-v1', code:'Grammar', title:'Present Simple (I do / work / like…)', desc:'Drag and drop, fill in, ask questions'},
   {n:3, kind:'Listening',  icon:'🔤', href:'basic-listening-letters/', key:'btvn-basic-listening-letters-v1', code:'Basic Listening', title:'Letters', desc:'Alphabet, abbreviations, place names, spelling'},
   {n:4, kind:'Builder',    icon:'🏫', href:'lb-unit-01/', key:'btvn-lb-unit-01-v1', code:'Language Builder · Unit 1', title:'Around the college', desc:'Places, opposites, there is / there are, listening'},
+  {n:5, kind:'Listening',  icon:'🌍', href:'basic-listening-know/', key:'btvn-basic-listening-know-v1', code:'Basic Listening', title:'Getting to Know Each Other', desc:'Names, places, jobs and subjects', wk:4},
+  {n:6, kind:'Grammar',    icon:'✏️', href:'grammar-84-110/', key:'btvn-grammar-84-110-v1', code:'Grammar', title:'there & it · adverbs with the verb', desc:'Grammar in Use 84 & 110: type, choose, put words in order', wk:4},
+  {n:7, kind:'Unit',       icon:'🏠', href:'unit-02-ms-foundation-ls/', key:'btvn-unit02-ms-foundation-ls-v1', code:'Unit 2 · MS Foundation', title:'House and home', desc:'Rooms, numbers, spelling, word stress, speak', wk:4},
 ];
 // Bài đã gỡ khỏi sảnh (trang vẫn còn trên mạng, có thể giao lại): vocab-47-52/ (Vocabulary in Use Elementary Units 47 & 52)
 const $ = s => document.querySelector(s);
@@ -110,13 +113,14 @@ function render(){
   const st = LESSONS.map(L => ({L, s:stateOf(L)}));
   const done = st.filter(x => x.s.st === 'done'), starSum = done.reduce((a, x) => a + x.s.stars, 0);
   const newest = LESSONS[LESSONS.length - 1].n;
+  const nowWk = LESSONS[LESSONS.length - 1].wk, isNow = L => L.n === newest || (!!nowWk && L.wk === nowWk); // các bài cùng tuần mới nhất đều là THIS WEEK
   const cards = st.slice().reverse().map(({L, s}) => {
     const tag = s.st === 'done' ? `<span class="tag ok">${stars(s.stars)} ${s.score}</span>` : s.st === 'fix' ? '<span class="tag warn">✏️ Fix your mistakes</span>'
       : s.st === 'progress' ? '<span class="tag">⏳ In progress</span>' : '<span class="tag new">🆕 New</span>';
     const btn = s.st === 'done' ? 'REVIEW' : s.st === 'fix' ? 'FIX ✏️' : s.st === 'progress' ? 'CONTINUE ▶' : 'PLAY ▶';
-    return `<a class="card lesson${s.st === 'done' ? ' done' : ''}${L.n === newest ? ' now' : ''}" href="${L.href}">
+    return `<a class="card lesson${s.st === 'done' ? ' done' : ''}${isNow(L) ? ' now' : ''}" href="${L.href}">
       <div class="lnum k-${L.kind.toLowerCase()}">${L.icon}</div>
-      <div class="linfo"><div class="lt">LESSON ${L.n} · ${esc(L.code).toUpperCase()}${L.n === newest ? ' · <span class="nowtag">THIS WEEK</span>' : ''}</div>
+      <div class="linfo"><div class="lt">LESSON ${L.n} · ${esc(L.code).toUpperCase()}${isNow(L) ? ' · <span class="nowtag">THIS WEEK</span>' : ''}</div>
         <div class="ln">${esc(L.title)}</div><div class="ld">${esc(L.desc)}</div><div class="ls">${tag}</div></div>
       <span class="play">${btn}</span></a>`;
   }).join('');
