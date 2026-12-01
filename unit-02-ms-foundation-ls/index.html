@@ -283,7 +283,12 @@ input.txt.w-s{width:6.5em} input.txt.w-m{width:9.5em} input.txt.w-l{width:15em} 
 .opp .w{font-weight:800;min-width:70px}
 .opp .slot{flex:1;min-width:120px;display:block}
 .opp .drop{display:flex;width:100%;margin:0}
-.dlg{display:flex;flex-direction:column;gap:4px}
+.dlg{display:block;line-height:1.9}
+.pinbox{position:sticky;top:var(--stick,12px);z-index:6;background:#fffbea;border:2px dashed #e7c96b;border-radius:12px;padding:8px 12px;margin:0 0 12px;font-size:15.5px;box-shadow:0 3px 8px rgba(0,0,0,.08)}
+.pinw{display:inline-block;background:var(--chip);border:2px solid var(--chip-b);border-radius:999px;padding:2px 12px;margin:2px 4px 2px 0;font-weight:700}
+.chip.au{padding:6px 16px;font-size:17px}
+@media (max-width:520px){.dlg input.txt.w-l,.dlg input.txt.w-m{width:7em}}
+.dlg input.txt.grow{width:auto}
 .fbs{margin-top:8px}
 .exmap{display:block;width:100%;max-width:520px;margin:0 auto 12px;border-radius:12px;border:1px solid var(--line)}
 .pic .cap{font-weight:700;text-align:center;margin-top:6px}
@@ -360,13 +365,13 @@ const NOT_DONE = 'Not done yet.';
    Ô gõ: ans = các đáp án đúng (so sau khi chuẩn hoá) · kw = chỉ cần CÓ một cụm này · num = so phần chữ số · code = bỏ dấu cách · cap = phải viết hoa chữ đầu */
 const W1 = ['bathroom', 'lounge', 'garage', 'bedroom', 'kitchen', 'hall', 'attic', 'study', 'garden'];
 const EXS = [
-  {n:1, type:'drag', layout:'pics', short:'Rooms', title:'Match the rooms and places with the pictures.',
-    how:'👉 Tap 🔊 to hear each word. Then drag a word under each picture (or tap a word, then tap a box).',
-    sounds:W1.map(w => ({src:`audio/w-${w}.mp3`, label:w})),
-    bank:['attic', 'bathroom', 'bedroom', 'garage', 'garden', 'hall', 'kitchen', 'lounge', 'study'],
+  {n:1, type:'drag', layout:'pics', short:'Rooms', title:'Listen and match each sound to a picture.',
+    how:'👉 Drag a 🔊 into each box (or tap a 🔊, then tap a box). Tap or hold a 🔊 to hear it.',
+    chipAudio:Object.fromEntries(W1.map(w => [w, `audio/w-${w}.mp3`])),
+    bank:['kitchen', 'attic', 'study', 'hall', 'bathroom', 'garden', 'lounge', 'garage', 'bedroom'],
     items:[['1','study'], ['2','garden'], ['3','garage'], ['4','attic'], ['5','bathroom'], ['6','bedroom'], ['7','hall'], ['8','kitchen'], ['9','lounge']]
       .map(([id, a]) => ({id, a, img:`img/ex1-${id}.jpg`})),
-    hint:'Nhìn kỹ tranh: phòng này có đồ vật gì, người ta làm gì ở đây? Bấm 🔊 nghe lại từ.'},
+    hint:'Nghe lại từng âm 🔊 rồi nhìn kỹ tranh: phòng này có đồ vật gì, người ta làm gì ở đây?'},
   {n:2, type:'mc', short:'Numbers', title:'Listen and choose the times, sizes, phone numbers and prices you hear.',
     audio:{src:'audio/ex2.mp3', label:'Numbers · 8 items'},
     how:'👉 Listen and choose one answer for each number.',
@@ -382,14 +387,14 @@ const EXS = [
     ]},
   {n:3, type:'text', short:'Spelling names', title:'A phone call to an estate agent’s. Write the names you hear spelt.',
     audio:{src:'audio/ex3.mp3', label:'At the estate agent’s'},
-    how:'👉 Listen and type the names. Start with a <b>capital letter</b>. <span class="ya-vi">Nghe đánh vần và viết tên, nhớ viết hoa chữ cái đầu.</span>',
+    how:'👉 Listen and type the names. Capital or small letters are both OK.',
     items:[
-      {id:'1', text:'John [[1]]', gaps:{1:{ans:['Bailey'], cap:true, hint:'Nghe phần đánh vần: B-A-…'}}},
-      {id:'2', text:'Denise [[2]]', gaps:{2:{ans:['Smythe'], cap:true, hint:'Tên này có chữ Y và E ở cuối: S-M-…'}}},
-      {id:'3', text:'Newton in [[3]]', gaps:{3:{ans:['Worcester'], cap:true, hint:'Không phải Gloucester. Nghe đánh vần: W-O-R-…'}}},
-      {id:'4', text:'[[4]] Road', gaps:{4:{ans:['Cartmel'], cap:true, hint:'Ngôi nhà ở đường C-A-R-…'}}},
-      {id:'5', text:'Jerzy [[5]]', gaps:{5:{ans:['Zaplik'], cap:true, hint:'Đồng nghiệp của người ở văn phòng: Z-A-…'}}},
-      {id:'6', text:'Mary [[6]]', gaps:{6:{ans:['Kupar', 'Kuper'], cap:true, hint:'Không phải Cooper! Tên bắt đầu bằng chữ K.'}}},
+      {id:'1', text:'John [[1]]', gaps:{1:{ans:['Bailey'], hint:'Nghe phần đánh vần: B-A-…'}}},
+      {id:'2', text:'Denise [[2]]', gaps:{2:{ans:['Smythe'], hint:'Tên này có chữ Y và E ở cuối: S-M-…'}}},
+      {id:'3', text:'Newton in [[3]]', gaps:{3:{ans:['Worcester'], hint:'Không phải Gloucester. Nghe đánh vần: W-O-R-…'}}},
+      {id:'4', text:'[[4]] Road', gaps:{4:{ans:['Cartmel'], hint:'Ngôi nhà ở đường C-A-R-…'}}},
+      {id:'5', text:'Jerzy [[5]]', gaps:{5:{ans:['Zaplik'], hint:'Đồng nghiệp của người ở văn phòng: Z-A-…'}}},
+      {id:'6', text:'Mary [[6]]', gaps:{6:{ans:['Kupar', 'Kuper'], hint:'Không phải Cooper! Tên bắt đầu bằng chữ K.'}}},
     ]},
   {n:4, type:'mc', short:'A house for sale', title:'An estate agent describes a house. Choose the correct option.',
     audio:{src:'audio/ex4.mp3', label:'A house for sale'},
@@ -403,18 +408,18 @@ const EXS = [
     ]},
   {n:5, type:'text', short:'Extra information', title:'Listen to the extra information about the house. Complete the notes.',
     audio:{src:'audio/ex5.mp3', label:'Viewing times & contacts'},
-    how:'👉 Listen and type one word or number in each box. Names need a <b>capital letter</b>.',
+    how:'👉 Listen and type one word or number in each box. Capital or small letters are both OK.',
     items:[
       {id:'a', head:'Viewing times', num:false, rows:[['Days', 'Monday to [[1]]'], ['Times', '9:30 a.m. – [[2]] p.m.'], ['Saturday', '[[3]] a.m. – 4:00 p.m.'], ['Friday and Sunday', 'no viewings']],
-        gaps:{1:{ans:['Thursday'], cap:true, w:'m', hint:'Nghe: “Monday to …”. Thứ 6 và Chủ nhật không xem nhà.'},
+        gaps:{1:{ans:['Thursday'], w:'m', hint:'Nghe: “Monday to …”. Thứ 6 và Chủ nhật không xem nhà.'},
               2:{ans:['5:30', '5.30'], num:true, w:'s', hint:'Giờ kết thúc buổi chiều: “… thirty p.m.”.'},
               3:{ans:['10', '10:00'], num:true, w:'s', hint:'Thứ 7: “from … a.m. until 4 p.m.”.'}}},
       {id:'b', head:'Contacts', num:false, rows:[['Mark Smith · Telephone', '0073 [[4]]'], ['Amanda', '[[5]]'], ['Amanda’s mobile', '[[6]]']],
         gaps:{4:{ans:['591021'], num:true, w:'m', hint:'Số của Mark Smith sau 0073 (6 số).'},
-              5:{ans:['Speirs'], cap:true, w:'m', hint:'Nghe đánh vần họ của Amanda: S-P-…'},
+              5:{ans:['Speirs'], w:'m', hint:'Nghe đánh vần họ của Amanda: S-P-…'},
               6:{ans:['1994625873'], num:true, w:'l', hint:'Số di động có 10 chữ số, bắt đầu bằng 1 9 9 …'}}},
       {id:'c', head:'Office address', num:false, rows:[['Main Office', '279 [[7]] Road, Chesterford, CD3 9AG'], ['Other Office', '35 Market Street, Chesterford, [[8]]']],
-        gaps:{7:{ans:['Manor'], cap:true, w:'m', hint:'Tên đường được đánh vần: M-A-…'},
+        gaps:{7:{ans:['Manor'], w:'m', hint:'Tên đường được đánh vần: M-A-…'},
               8:{ans:['CD5 7EJ'], code:true, w:'s', hint:'Mã bưu điện văn phòng thứ hai: C-D-5 …'}}},
     ]},
   {n:6, type:'mc', row:true, short:'Word stress', title:'Listen. Which part of the word is stressed?',
@@ -582,8 +587,10 @@ function exHtml(ex){
   } else if (ex.type === 'info'){
     body = ex.html || '';
   }
-  return `<section class="card ex" id="ex${ex.n}">${head}${listen}${snds}${how}${ex.top || ''}${body}</section>`;
+  return `<section class="card ex" id="ex${ex.n}">${head}${listen}${snds}${how}${ex.top || ''}${ex.pin ? `<div class="pinbox">${ex.pin}</div>` : ''}${body}</section>`;
 }
+function growTxt(el){ if (!el.closest('.dlg')) return; const n = el.value.length; if (n > 7){ el.classList.add('grow'); el.size = Math.min(n + 1, 40); } else { el.classList.remove('grow'); el.removeAttribute('size'); } }
+document.addEventListener('input', e => { if (e.target.matches && e.target.matches('input.txt')) growTxt(e.target); });
 function build(){
   $('#exs').innerHTML = EXS.map(exHtml).join('');
   // sắp xếp từ
@@ -667,20 +674,23 @@ function renderWO(k){
 function paintInputs(){
   document.querySelectorAll('input.txt').forEach(el => {
     const k = el.dataset.k;
-    el.value = S.t[k] || ''; el.disabled = !editable(k);
+    el.value = S.t[k] || ''; el.disabled = !editable(k); growTxt(el);
     el.classList.remove('ok', 'bad');
     if (S.done && RES){ const r = RES.map[k]; if (r) el.classList.add(r.ok ? 'ok' : 'bad'); }
     else if (fixing()){ const o = r1ok(k); if (o) el.classList.add('ok'); else if (curAns(k) === (S.r1.ans[k] || '')) el.classList.add('bad'); }
   });
 }
 
+const chipTxt = (ex, w) => NEXT[ex].chipAudio ? '🔊 ' + String.fromCharCode(65 + NEXT[ex].bank.indexOf(w)) : esc(w);
+let cSnd = null;
+function playChip(ex, w){ const s = NEXT[ex].chipAudio && NEXT[ex].chipAudio[w]; if (!s) return; try { if (cSnd) cSnd.pause(); cSnd = new Audio(s); cSnd.play().catch(() => {}); } catch (_) {} }
 function renderDrag(ex){
   const cfg = NEXT[ex], D = S.d[ex], used = Object.values(D);
   const free = cfg.reuse ? cfg.bank : cfg.bank.filter(w => !used.includes(w));
   const bank = $('#bank' + ex);
   bank.hidden = S.done || (fixing() && !cfg.items.some(it => editable(`${ex}-${it.id}`)));  // xem kết quả: không ô nào sửa được → ẩn
   bank.innerHTML = `<div class="bank-h">👆 Drag into a box, or tap then tap a box.</div>` + (free.length
-    ? free.map(w => `<span class="chip${sel && sel.ex === ex && sel.w === w ? ' sel' : ''}" data-w="${esc(w)}">${esc(w)}</span>`).join('')
+    ? free.map(w => `<span class="chip${NEXT[ex].chipAudio ? ' au' : ''}${sel && sel.ex === ex && sel.w === w ? ' sel' : ''}" data-w="${esc(w)}">${chipTxt(ex, w)}</span>`).join('')
     : `<span class="empty">${retrying() ? "👆 Tap a word in a red box to take it out, then try again." : "All used 👍"}</span>`);
   bank.querySelectorAll('.chip').forEach(c => bindChip(c, ex, c.dataset.w, null));
   $('#ex' + ex).classList.toggle('pickmode', !!(sel && sel.ex === ex));
@@ -695,7 +705,7 @@ function renderSlot(ex, id){
   let st = '';
   if (S.done && RES){ const r = RES.map[k]; st = r ? (r.ok == null ? ' wait' : r.ok ? ' ok' : ' bad') : ''; }
   else if (fixing()){ const o = r1ok(k); st = o == null ? ' wait' : o ? ' ok' : w === S.r1.ans[k] ? ' bad' : ''; }
-  const chip = w ? `<span class="chip in" data-w="${esc(w)}">${esc(w)}</span>` : '';
+  const chip = w ? `<span class="chip in" data-w="${esc(w)}">${chipTxt(ex, w)}</span>` : '';
   host.innerHTML = `<span class="drop${w ? ' filled' : ''}${st}" data-ex="${ex}" data-id="${id}">${chip}</span>`;
   host.querySelectorAll('.chip').forEach(c => bindChip(c, ex, c.dataset.w, id));
   host.querySelector('.drop').addEventListener('click', () => {
@@ -720,6 +730,7 @@ function bindChip(el, ex, w, from){
   el.addEventListener('pointerdown', e => {
     if (S.done || (from != null && !editable(`${ex}-${from}`)) || (e.button !== undefined && e.button !== 0)) return;
     e.preventDefault();
+    playChip(ex, w);
     drag = {ex, w, from, el, x0:e.clientX, y0:e.clientY, moved:false};
     try { el.setPointerCapture(e.pointerId); } catch (_) {}
   });

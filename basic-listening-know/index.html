@@ -283,7 +283,12 @@ input.txt.w-s{width:6.5em} input.txt.w-m{width:9.5em} input.txt.w-l{width:15em} 
 .opp .w{font-weight:800;min-width:70px}
 .opp .slot{flex:1;min-width:120px;display:block}
 .opp .drop{display:flex;width:100%;margin:0}
-.dlg{display:flex;flex-direction:column;gap:4px}
+.dlg{display:block;line-height:1.9}
+.pinbox{position:sticky;top:var(--stick,12px);z-index:6;background:#fffbea;border:2px dashed #e7c96b;border-radius:12px;padding:8px 12px;margin:0 0 12px;font-size:15.5px;box-shadow:0 3px 8px rgba(0,0,0,.08)}
+.pinw{display:inline-block;background:var(--chip);border:2px solid var(--chip-b);border-radius:999px;padding:2px 12px;margin:2px 4px 2px 0;font-weight:700}
+.chip.au{padding:6px 16px;font-size:17px}
+@media (max-width:520px){.dlg input.txt.w-l,.dlg input.txt.w-m{width:7em}}
+.dlg input.txt.grow{width:auto}
 .fbs{margin-top:8px}
 .exmap{display:block;width:100%;max-width:520px;margin:0 auto 12px;border-radius:12px;border:1px solid var(--line)}
 .pic .cap{font-weight:700;text-align:center;margin-top:6px}
@@ -555,8 +560,10 @@ function exHtml(ex){
   } else if (ex.type === 'info'){
     body = ex.html || '';
   }
-  return `<section class="card ex" id="ex${ex.n}">${head}${listen}${snds}${how}${ex.top || ''}${body}</section>`;
+  return `<section class="card ex" id="ex${ex.n}">${head}${listen}${snds}${how}${ex.top || ''}${ex.pin ? `<div class="pinbox">${ex.pin}</div>` : ''}${body}</section>`;
 }
+function growTxt(el){ if (!el.closest('.dlg')) return; const n = el.value.length; if (n > 7){ el.classList.add('grow'); el.size = Math.min(n + 1, 40); } else { el.classList.remove('grow'); el.removeAttribute('size'); } }
+document.addEventListener('input', e => { if (e.target.matches && e.target.matches('input.txt')) growTxt(e.target); });
 function build(){
   $('#exs').innerHTML = EXS.map(exHtml).join('');
   // sắp xếp từ
@@ -640,20 +647,23 @@ function renderWO(k){
 function paintInputs(){
   document.querySelectorAll('input.txt').forEach(el => {
     const k = el.dataset.k;
-    el.value = S.t[k] || ''; el.disabled = !editable(k);
+    el.value = S.t[k] || ''; el.disabled = !editable(k); growTxt(el);
     el.classList.remove('ok', 'bad');
     if (S.done && RES){ const r = RES.map[k]; if (r) el.classList.add(r.ok ? 'ok' : 'bad'); }
     else if (fixing()){ const o = r1ok(k); if (o) el.classList.add('ok'); else if (curAns(k) === (S.r1.ans[k] || '')) el.classList.add('bad'); }
   });
 }
 
+const chipTxt = (ex, w) => NEXT[ex].chipAudio ? '🔊 ' + String.fromCharCode(65 + NEXT[ex].bank.indexOf(w)) : esc(w);
+let cSnd = null;
+function playChip(ex, w){ const s = NEXT[ex].chipAudio && NEXT[ex].chipAudio[w]; if (!s) return; try { if (cSnd) cSnd.pause(); cSnd = new Audio(s); cSnd.play().catch(() => {}); } catch (_) {} }
 function renderDrag(ex){
   const cfg = NEXT[ex], D = S.d[ex], used = Object.values(D);
   const free = cfg.reuse ? cfg.bank : cfg.bank.filter(w => !used.includes(w));
   const bank = $('#bank' + ex);
   bank.hidden = S.done || (fixing() && !cfg.items.some(it => editable(`${ex}-${it.id}`)));  // xem kết quả: không ô nào sửa được → ẩn
   bank.innerHTML = `<div class="bank-h">👆 Drag into a box, or tap then tap a box.</div>` + (free.length
-    ? free.map(w => `<span class="chip${sel && sel.ex === ex && sel.w === w ? ' sel' : ''}" data-w="${esc(w)}">${esc(w)}</span>`).join('')
+    ? free.map(w => `<span class="chip${NEXT[ex].chipAudio ? ' au' : ''}${sel && sel.ex === ex && sel.w === w ? ' sel' : ''}" data-w="${esc(w)}">${chipTxt(ex, w)}</span>`).join('')
     : `<span class="empty">${retrying() ? "👆 Tap a word in a red box to take it out, then try again." : "All used 👍"}</span>`);
   bank.querySelectorAll('.chip').forEach(c => bindChip(c, ex, c.dataset.w, null));
   $('#ex' + ex).classList.toggle('pickmode', !!(sel && sel.ex === ex));
@@ -668,7 +678,7 @@ function renderSlot(ex, id){
   let st = '';
   if (S.done && RES){ const r = RES.map[k]; st = r ? (r.ok == null ? ' wait' : r.ok ? ' ok' : ' bad') : ''; }
   else if (fixing()){ const o = r1ok(k); st = o == null ? ' wait' : o ? ' ok' : w === S.r1.ans[k] ? ' bad' : ''; }
-  const chip = w ? `<span class="chip in" data-w="${esc(w)}">${esc(w)}</span>` : '';
+  const chip = w ? `<span class="chip in" data-w="${esc(w)}">${chipTxt(ex, w)}</span>` : '';
   host.innerHTML = `<span class="drop${w ? ' filled' : ''}${st}" data-ex="${ex}" data-id="${id}">${chip}</span>`;
   host.querySelectorAll('.chip').forEach(c => bindChip(c, ex, c.dataset.w, id));
   host.querySelector('.drop').addEventListener('click', () => {
@@ -693,6 +703,7 @@ function bindChip(el, ex, w, from){
   el.addEventListener('pointerdown', e => {
     if (S.done || (from != null && !editable(`${ex}-${from}`)) || (e.button !== undefined && e.button !== 0)) return;
     e.preventDefault();
+    playChip(ex, w);
     drag = {ex, w, from, el, x0:e.clientX, y0:e.clientY, moved:false};
     try { el.setPointerCapture(e.pointerId); } catch (_) {}
   });
