@@ -336,7 +336,8 @@ function renderTop(){
   if (!fixing()){ tb.hidden = true; return; }
   tb.hidden = false;
   if (!retrying()){
-    tb.innerHTML = `<div class="tt">Lần 1: ${S.r1.score}/${S.r1.total} · ❌ Sai ${wrongKeys().length} câu</div><button class="btn orange" type="button" id="retryBtn">✏️ Làm lại câu sai</button>`;
+    const wSpots = S.r1.items.filter(i => i.ok === false && i.sec !== '1C').length + (fix1C() ? 1 : 0);
+    tb.innerHTML = `<div class="tt">Lần 1: ${S.r1.score}/${S.r1.total} · ❌ Sai ${wSpots} chỗ</div><button class="btn orange" type="button" id="retryBtn">✏️ Làm lại câu sai</button>`;
     $('#retryBtn').onclick = startRetry;
   } else {
     tb.innerHTML = `<div class="tt" id="topT"></div><button class="btn orange" type="button" id="submit2Btn">Nộp lần 2 ✔</button>`;
@@ -614,7 +615,7 @@ function grade(){
   } else {
     heard.forEach(L => items.push({sec:'1C', key:'1C-' + L, n:L, q:'Chữ ' + L, ans:S.c.includes(L) ? L : '', correct:L, ok:S.c.includes(L)}));
     S.c.filter(L => !heard.includes(L)).sort().forEach(L =>
-      items.push({sec:'1C', key:'1C-x' + L, n:L, q:'Chữ ' + L + ' (không có trong bài)', ans:L, correct:'(không khoanh)', ok:false}));
+      items.push({sec:'1C', key:'1C-x' + L, n:L, q:'Chữ ' + L + ' (không có trong bài)', ans:L, correct:'(không khoanh)', ok:false, extra:true}));
   }
 
   KEY['2'].forEach((key, i) => text('2', '2-' + (i + 1), i + 1, 'Từ viết tắt số ' + (i + 1), key));
@@ -623,10 +624,10 @@ function grade(){
 
   const sections = SECTIONS.map(s => {
     const its = items.filter(i => i.sec === s.id), graded = its.filter(i => i.ok !== null);
-    return {...s, score:graded.filter(i => i.ok).length, total:graded.length, pending:graded.length < its.length};
+    const base = graded.filter(i => !i.extra), extras = graded.filter(i => i.extra).length;
+    return {...s, score:Math.max(0, base.filter(i => i.ok).length - extras), total:base.length, pending:graded.length < its.length};
   });
-  const graded = items.filter(i => i.ok !== null);
-  return {items, sections, score:graded.filter(i => i.ok).length, total:graded.length};
+  return {items, sections, score:sections.reduce((a, s) => a + s.score, 0), total:sections.reduce((a, s) => a + s.total, 0)};
 }
 
 /* ============ HIỂN THỊ KẾT QUẢ ============ */
