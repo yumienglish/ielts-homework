@@ -147,6 +147,23 @@ body.retrying #summaryBox,body.retrying #whoBar,body.retrying .how,body.retrying
 .field[hidden]{display:none}
 .yarow{display:flex;gap:14px;align-items:center;justify-content:center;flex-wrap:wrap;margin-top:12px}
 .yarow .linkbtn{color:#fff;font-weight:700}
+/* ===== Chấm bài gọn (Linh 01/12): ✅/❌ ngay cạnh câu trả lời, không hộp "Correct/Wrong"; 1 dòng 💡 dưới câu sai khi làm lại; màn đáp án: → đáp án đúng ===== */
+:root{--ic-ok:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Ccircle cx='10' cy='10' r='10' fill='%231f8a4c'/%3E%3Cpath d='M5.6 10.4l3 3 5.8-6.4' fill='none' stroke='white' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  --ic-bad:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Ccircle cx='10' cy='10' r='10' fill='%23d64045'/%3E%3Cpath d='M6.6 6.6l6.8 6.8M13.4 6.6l-6.8 6.8' fill='none' stroke='white' stroke-width='2.5' stroke-linecap='round'/%3E%3C/svg%3E")}
+.drop.ok::after,.drop.bad::after,.opt.right::after,.opt.wrong::after,.wo-ans.ok::after,.wo-ans.bad::after{content:'';flex:none;width:20px;height:20px;margin-left:auto;padding-left:6px;background:center right/20px 20px no-repeat;box-sizing:content-box}
+.drop.ok::after,.opt.right::after,.wo-ans.ok::after{background-image:var(--ic-ok)}
+.drop.bad::after,.opt.wrong::after,.wo-ans.bad::after{background-image:var(--ic-bad)}
+.drop.ok,.drop.bad{gap:4px}
+.drop.ok::after,.drop.bad::after{margin-left:0;padding-left:0}
+input.txt.ok,input.txt.bad{padding-right:26px;background-repeat:no-repeat;background-position:right 5px center;background-size:17px 17px}
+input.txt.ok{background-image:var(--ic-ok)} input.txt.bad{background-image:var(--ic-bad)}
+.fb,.fb.ok,.fb.bad,.fb.wait{display:none;background:none;border:none;border-radius:0;margin:3px 0 0;padding:0 2px;font-size:14.5px;line-height:1.45;color:#3b3f52;font-weight:600}
+.fb.show{display:block}
+.fb.wait{color:var(--wait)}
+.fb .ans b{color:var(--ok);font-weight:800}
+span.fb.show.fin{display:inline;margin-left:4px}
+.fbs{margin-top:0}
+.fb .part + .part{margin-top:2px;padding-top:0;border-top:none}
 </style>
 <script src="../zalo-guard.js?v=1"></script>
 <script src="/yumi-auth.js?v=1"></script>
@@ -828,26 +845,29 @@ function grade(){
 }
 
 /* ============ HIỂN THỊ KẾT QUẢ ============ */
+// Màn đáp án (sau lần 2): câu đúng chỉ có ✅ ở ô; câu sai: ❌ ở ô + 1 dòng "→ đáp án"
 function fbHtml(i){
-  const head = i.ok
-    ? `<div class="h">${i.label || ''}✅ Đúng rồi!</div>`
-    : `<div class="h">${i.label || ''}❌ ${i.ans ? `<s>${esc(i.ans)}</s>` : 'Chưa làm'} → <b>${esc(i.correct)}</b></div>`;
-  const errs = !i.ok && i.msgs.length ? `<ul>${i.msgs.map(m => `<li>${m}</li>`).join('')}</ul>` : '';
-  return `<div class="part">${head}${errs}<div class="why">💡 ${i.why}</div></div>`;
+  return i.ok ? '' : '<div class="part"><span class="ans">' + (i.label || '') + '→ <b>' + esc(i.correct) + '</b></span></div>';
 }
-// Sau lần 1: chỉ báo đúng/sai; khi làm lại mới có gợi ý. Chưa hiện đáp án.
+// Gợi ý lưu ở S.r1.hint (HTML: <ul><li>…</li></ul><div class="why">💡 …</div>) → 1 dòng; bỏ "Chưa làm"
+function tipLine(h){
+  const t = String(h || '').replace(/<div>Em chưa làm câu này\.<\/div>/g, '').replace(/<li>\s*(Not done yet|Chưa làm)[^<]*<\/li>/gi, '').replace(/💡/g, '').replace(/<\/?(ul|li|div)[^>]*>/gi, ' ').replace(/\s+/g, ' ').trim();
+  return t ? '💡 ' + t : '';
+}
+// Sau lần 1: chỉ ✅/❌ ở ô trả lời; bấm Làm lại mới có 1 dòng 💡 dưới câu sai. Chưa hiện đáp án.
 function fixFbHtml(i){
-  return i.ok
-    ? `<div class="part"><div class="h">${i.label || ''}✅ Đúng</div></div>`
-    : `<div class="part"><div class="h">${i.label || ''}❌ Sai</div>${retrying() ? S.r1.hint[i.key] || '' : ''}</div>`;
+  if (i.ok || !retrying()) return '';
+  const t = tipLine(S.r1.hint[i.key]);
+  return t ? '<div class="part">' + (i.label || '') + t + '</div>' : '';
 }
 function paintFbs(items, fn){
   const byFb = {};
   items.forEach(i => (byFb[i.fb] = byFb[i.fb] || []).push(i));
   Object.entries(byFb).forEach(([id, arr]) => {
-    const el = document.getElementById(id);
-    el.className = 'fb show ' + (arr.every(i => i.ok) ? 'ok' : 'bad');
-    el.innerHTML = arr.map(fn).join('');
+    const el = document.getElementById(id); if (!el) return;
+    const html = arr.map(fn).join('');
+    el.className = html ? 'fb show ' + (arr.every(i => i.ok) ? 'ok' : 'bad') : 'fb';
+    el.innerHTML = html;
   });
 }
 function paintFixInput(inp){

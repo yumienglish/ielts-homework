@@ -151,6 +151,24 @@ body.retrying #summaryBox,body.retrying #whoBar,body.retrying .how,body.retrying
 .field[hidden]{display:none}
 .yarow{display:flex;gap:14px;align-items:center;justify-content:center;flex-wrap:wrap;margin-top:12px}
 .yarow .linkbtn{color:#fff;font-weight:700}
+/* ===== Chấm bài gọn (Linh 01/12): ✅/❌ ngay cạnh câu trả lời, không hộp "Correct/Wrong"; 1 dòng 💡 dưới câu sai khi làm lại; màn đáp án: → đáp án đúng ===== */
+:root{--ic-ok:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Ccircle cx='10' cy='10' r='10' fill='%231f8a4c'/%3E%3Cpath d='M5.6 10.4l3 3 5.8-6.4' fill='none' stroke='white' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  --ic-bad:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Ccircle cx='10' cy='10' r='10' fill='%23d64045'/%3E%3Cpath d='M6.6 6.6l6.8 6.8M13.4 6.6l-6.8 6.8' fill='none' stroke='white' stroke-width='2.5' stroke-linecap='round'/%3E%3C/svg%3E")}
+.drop.ok::after,.drop.bad::after,.opt.right::after,.opt.wrong::after,.wo-ans.ok::after,.wo-ans.bad::after{content:'';flex:none;width:20px;height:20px;margin-left:auto;padding-left:6px;background:center right/20px 20px no-repeat;box-sizing:content-box}
+.drop.ok::after,.opt.right::after,.wo-ans.ok::after{background-image:var(--ic-ok)}
+.drop.bad::after,.opt.wrong::after,.wo-ans.bad::after{background-image:var(--ic-bad)}
+.drop.ok,.drop.bad{gap:4px}
+.drop.ok::after,.drop.bad::after{margin-left:0;padding-left:0}
+input.txt.ok,input.txt.bad{padding-right:26px;background-repeat:no-repeat;background-position:right 5px center;background-size:17px 17px}
+input.txt.ok{background-image:var(--ic-ok)} input.txt.bad{background-image:var(--ic-bad)}
+.fb,.fb.ok,.fb.bad,.fb.wait{display:none;background:none;border:none;border-radius:0;margin:3px 0 0;padding:0 2px;font-size:14.5px;line-height:1.45;color:#3b3f52;font-weight:600}
+.fb.show{display:block}
+.fb.wait{color:var(--wait)}
+.fb .ans b{color:var(--ok);font-weight:800}
+span.fb.show.fin{display:inline;margin-left:4px}
+.fbs{margin-top:0}
+input.txt.one.ok,input.txt.one.bad{padding:4px 2px;background-size:13px 13px;background-position:right 2px top 3px}
+.fb.show.ok{color:var(--ok)} .fb.show.bad>b{color:var(--bad)}
 </style>
 <script src="../zalo-guard.js?v=1"></script>
 <script src="/yumi-auth.js?v=1"></script>
@@ -640,8 +658,9 @@ function paintFixInput(inp){
   if (ok){ inp.classList.add('ok'); if (fix){ fix.className = 'fix'; fix.textContent = ''; } return; }
   if ((S.t[k] || '').trim() === S.r1.ans[k]) inp.classList.add('bad');
   // ô hẹp (1B, Ex 2): gợi ý gom vào hộp dưới danh sách
-  if (fix){ fix.className = 'fix w'; fix.textContent = !retrying() || NARROW.some(s => k.startsWith(s + '-')) ? '' : '💡 ' + (S.r1.hint[k] || ''); }
+  if (fix){ const h = S.r1.hint[k] || ''; fix.className = 'fix w'; fix.textContent = !retrying() || NARROW.some(s => k.startsWith(s + '-')) || !h || h === NOT_DONE_VI ? '' : '💡 ' + h; }
 }
+const NOT_DONE_VI = 'Em chưa làm câu này.';
 const NARROW = ['1B', '2'];
 function showFix(){
   document.querySelectorAll('input.txt').forEach(paintFixInput);
@@ -650,8 +669,12 @@ function showFix(){
     let box = $('#fixnote-' + sec);
     if (!box){ box = document.createElement('div'); box.id = 'fixnote-' + sec; list.after(box); }
     const show = wrong.length && retrying();
-    box.className = show ? 'fb show bad' : '';
-    box.innerHTML = show ? `<ul style="margin:0;padding-left:20px">${wrong.map(i => `<li>Câu ${i.n}: 💡 ${esc(S.r1.hint[sec + '-' + i.n] || '')}</li>`).join('')}</ul>` : '';
+    // Linh 01/12: gọn — gộp các câu cùng gợi ý thành 1 dòng, bỏ "Em chưa làm câu này" (ô trống đã có ❌)
+    const byHint = {};
+    if (show) wrong.forEach(i => { const h = S.r1.hint[sec + '-' + i.n] || ''; if (h && h !== NOT_DONE_VI) (byHint[h] = byHint[h] || []).push(i.n); });
+    const lines = Object.entries(byHint).map(([h, ns]) => `<div>💡 Câu ${ns.join(', ')}: ${esc(h)}</div>`);
+    box.className = lines.length ? 'fb show bad' : '';
+    box.innerHTML = lines.join('');
   });
   const c = S.r1.sections.find(s => s.id === '1C'), fb = $('#fb-1C');
   if (c.pending){ fb.className = 'fb show wait'; fb.innerHTML = '⏳ Cô chấm sau.'; }

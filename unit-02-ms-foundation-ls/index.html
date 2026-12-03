@@ -292,6 +292,22 @@ input.txt.w-s{width:6.5em} input.txt.w-m{width:9.5em} input.txt.w-l{width:15em} 
 .fbs{margin-top:8px}
 .exmap{display:block;width:100%;max-width:520px;margin:0 auto 12px;border-radius:12px;border:1px solid var(--line)}
 .pic .cap{font-weight:700;text-align:center;margin-top:6px}
+/* ===== Chấm bài gọn (Linh 01/12): ✅/❌ ngay cạnh câu trả lời, không hộp "Correct/Wrong"; 1 dòng 💡 dưới câu sai khi làm lại; màn đáp án: → đáp án đúng ===== */
+:root{--ic-ok:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Ccircle cx='10' cy='10' r='10' fill='%231f8a4c'/%3E%3Cpath d='M5.6 10.4l3 3 5.8-6.4' fill='none' stroke='white' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  --ic-bad:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Ccircle cx='10' cy='10' r='10' fill='%23d64045'/%3E%3Cpath d='M6.6 6.6l6.8 6.8M13.4 6.6l-6.8 6.8' fill='none' stroke='white' stroke-width='2.5' stroke-linecap='round'/%3E%3C/svg%3E")}
+.drop.ok::after,.drop.bad::after,.opt.right::after,.opt.wrong::after,.wo-ans.ok::after,.wo-ans.bad::after{content:'';flex:none;width:20px;height:20px;margin-left:auto;padding-left:6px;background:center right/20px 20px no-repeat;box-sizing:content-box}
+.drop.ok::after,.opt.right::after,.wo-ans.ok::after{background-image:var(--ic-ok)}
+.drop.bad::after,.opt.wrong::after,.wo-ans.bad::after{background-image:var(--ic-bad)}
+.drop.ok,.drop.bad{gap:4px}
+.drop.ok::after,.drop.bad::after{margin-left:0;padding-left:0}
+input.txt.ok,input.txt.bad{padding-right:26px;background-repeat:no-repeat;background-position:right 5px center;background-size:17px 17px}
+input.txt.ok{background-image:var(--ic-ok)} input.txt.bad{background-image:var(--ic-bad)}
+.fb,.fb.ok,.fb.bad,.fb.wait{display:none;background:none;border:none;border-radius:0;margin:3px 0 0;padding:0 2px;font-size:14.5px;line-height:1.45;color:#3b3f52;font-weight:600}
+.fb.show{display:block}
+.fb.wait{color:var(--wait)}
+.fb .ans b{color:var(--ok);font-weight:800}
+span.fb.show.fin{display:inline;margin-left:4px}
+.fbs{margin-top:0}
 
 </style>
 <script src="../zalo-guard.js?v=1"></script>
@@ -555,7 +571,7 @@ const sndBtn = (src, label, mini) => `<button type="button" class="snd${mini ? '
 function fillText(ex, it, t){
   return esc(t).replace(/\[\[([\w]+)\]\]/g, (_, g) => {
     const gp = (it.gaps || {})[g] || {};
-    return (gp.label ? `<span class="gnum">${esc(gp.label)}</span>` : '') + `<input class="txt w-${gp.w || ex.w || 'm'}" data-k="${ex.n}-${g}" ${ia} aria-label="Answer ${esc(g)}">`;
+    return (gp.label ? `<span class="gnum">${esc(gp.label)}</span>` : '') + `<input class="txt w-${gp.w || ex.w || 'm'}" data-k="${ex.n}-${g}" ${ia} aria-label="Answer ${esc(g)}">` + (ex.type === 'text' ? `<span class="fb" id="fb-${ex.n}-${g}"></span>` : '');
   }).replace(/___/g, () => slotHtml(ex.n, it.id)).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>');
 }
 function exHtml(ex){
@@ -573,13 +589,12 @@ function exHtml(ex){
   } else if (ex.type === 'mc'){
     body = `<ol class="items">${ex.items.map(it => `<li class="item">${num(it)}<div class="ibody"><div class="mcq">${it.q ? fillText(ex, it, it.q) : ''}${it.snd ? sndBtn(it.snd, '', true) : ''}</div><div class="opts${ex.row ? ' row' : ''}" data-k="${ex.n}-${it.id}">${it.opts.map((o, i) => `<button type="button" class="opt" data-i="${i}"><span class="l">${'ABCDEF'[i]}</span><span>${esc(o)}</span></button>`).join('')}</div>${fbBox(ex.n + '-' + it.id)}</div></li>`).join('')}</ol>`;
   } else if (ex.type === 'text'){
-    if (ex.para) body = `<div class="ptext">${ex.items.map(it => fillText(ex, it, it.text)).join(' ')}</div><div class="fbs">${gapsOf(ex).map(g => fbBox(ex.n + '-' + g.g)).join('')}</div>`;
+    if (ex.para) body = `<div class="ptext">${ex.items.map(it => fillText(ex, it, it.text)).join(' ')}</div>`;
     else body = `<ol class="items">${ex.items.map(it => {
-      const fbs = Object.keys(it.gaps || {}).map(g => fbBox(ex.n + '-' + g)).join('');
       const ph = it.img || it.head ? `<div class="phead">${it.img ? `<img src="${it.img}" alt="">` : ''}${it.head ? `<b>${esc(it.head)}</b>` : ''}</div>` : '';
       const main = it.rows ? `<div class="rows">${it.rows.map(([l, t]) => `<div class="rl">${esc(l)}</div><div>${fillText(ex, it, t)}</div>`).join('')}</div>`
         : `<div class="dlg">${(it.ctx ? `<div class="ctx">${esc(it.ctx)}</div>` : '') + fillText(ex, it, it.text)}</div>`;
-      return `<li class="item">${num(it)}<div class="ibody">${ph}${main}${fbs}</div></li>`; }).join('')}</ol>`;
+      return `<li class="item">${num(it)}<div class="ibody">${ph}${main}</div></li>`; }).join('')}</ol>`;
   } else if (ex.type === 'wo'){
     body = `<ol class="items wo">${ex.items.map(it => `<li class="item">${num(it)}<div class="ibody">${it.pre != null || it.post != null ? `<div class="wo-ctx">${esc(it.pre || '')}<span class="gap"></span>${esc(it.post || '')}</div>` : ''}<div class="wohost" data-k="${ex.n}-${it.id}" id="wo-${ex.n}-${it.id}"></div></div></li>`).join('')}</ol>`;
   } else if (ex.type === 'rec'){
@@ -998,26 +1013,29 @@ function grade(){
 }
 
 /* ============ HIỂN THỊ KẾT QUẢ ============ */
+// Màn đáp án (sau lần 2): câu đúng chỉ có ✅ ở ô; câu sai: ❌ ở ô + 1 dòng "→ đáp án" (trắc nghiệm: đáp án đúng đã tô xanh ✅ nên không cần dòng)
+const exType = k => (NEXT[String(k).split('-')[0]] || {}).type;
 function fbHtml(i){
-  const head = i.ok == null
-    ? `<div class="h">⏳ Your answer: ${i.ans ? `<b>${esc(i.ans)}</b>` : 'not done'}</div>`
-    : i.ok
-      ? `<div class="h">✅ Correct!</div>`
-      : `<div class="h">❌ ${i.ans ? `<s>${esc(i.ans)}</s>` : 'Not done'} → <b>${esc(i.correct)}</b></div>`;
-  const errs = i.ok === false && i.msgs.length ? `<ul>${i.msgs.map(m => `<li>${m}</li>`).join('')}</ul>` : '';
-  return `${head}${errs}${i.ok ? '' : `<div class="why">💡 ${i.why}</div>`}`;
+  if (i.ok == null) return `<div class="h">⏳ ${i.ans ? `<b>${esc(i.ans)}</b>` : 'not done'}</div>`;
+  if (i.ok || exType(i.key) === 'mc') return '';
+  return `<span class="ans">→ <b>${esc(i.correct)}</b></span>`;
 }
-// Sau lần 1: chỉ báo đúng/sai; khi làm lại mới có gợi ý. Chưa hiện đáp án.
+// Gợi ý lưu ở S.r1.hint (HTML: <ul><li>…</li></ul><div class="why">💡 …</div>) → 1 dòng; bỏ "Not done yet."
+function tipLine(h){
+  const t = String(h || '').replace(/<li>\s*Not done yet\.?\s*<\/li>/gi, '').replace(/💡/g, '').replace(/<\/?(ul|li|div)[^>]*>/gi, ' ').replace(/\s+/g, ' ').trim();
+  return t ? '💡 ' + t : '';
+}
+// Sau lần 1: chỉ ✅/❌ ở ô trả lời; bấm Làm lại mới có 1 dòng 💡 dưới câu sai. Chưa hiện đáp án.
 function fixFbHtml(i){
   return i.ok == null ? '<div class="h">⏳ Teacher marks later.</div>'
-    : i.ok ? '<div class="h">✅ Correct</div>'
-    : `<div class="h">❌ Wrong</div>${retrying() ? S.r1.hint[i.key] || '' : ''}`;
+    : i.ok ? '' : retrying() ? tipLine(S.r1.hint[i.key]) : '';
 }
 function paintFb(id, arr, fn = fbHtml){
   const el = document.getElementById(id); if (!el) return;
+  const html = arr.map(fn).join('');
   const cls = arr.some(i => i.ok === false) ? 'bad' : arr.some(i => i.ok == null) ? 'wait' : 'ok';
-  el.className = 'fb show ' + cls;
-  el.innerHTML = arr.map(fn).join('');
+  el.className = html ? 'fb show ' + cls + (fn === fbHtml ? ' fin' : '') : 'fb';
+  el.innerHTML = html;
 }
 const isWO = k => (NEXT[k.split('-')[0]] || {}).type === 'wo';
 function paintAll(){ DRAG.forEach(renderDrag); renderMC(); paintInputs(); woKeys().forEach(renderWO); renderRec(); }
