@@ -1328,13 +1328,41 @@ function boot(){
   yaSync(); yaUI();
   build();
   renderRec();
-  if (S.name) showWork();
+  if (!S.name && YA && YA.me()) $('#startBtn').click(); // đã đăng nhập → vào thẳng bài, không hiện màn chọn avatar (cô 03/12)
+  else if (S.name) showWork();
   if (S.submitted) render();
   loadRec().then(() => {
     if (S.submitted && (RES || fixing())) renderSummary();
     if (S.submitted && (!S.sent || (S.submittedAt2 && !S.sent2))) send(); // lần trước gửi chưa xong → gửi tiếp (sau khi nạp ghi âm)
   });
 }
+/* ============ TESTER: nút làm lại từ đầu sau khi nộp (cô xem thử thay đổi trong bài – 03/12) ============ */
+// Chỉ tài khoản trong TESTERS thấy. Xoá bài làm trên máy (+ bản đồng bộ theo tài khoản, + ghi âm của bài này) rồi tải lại trang.
+(function(){
+  const TESTERS = ['thedukeofgamers'];
+  const isTester = () => { const m = window.YumiAuth && YumiAuth.ready() && YumiAuth.me(); return !!(m && TESTERS.includes(String(m.user || '').toLowerCase())); };
+  const b = document.createElement('button'); b.type = 'button'; b.id = 'testerRestart'; b.hidden = true;
+  b.textContent = '🔄 Restart (tester)';
+  b.style.cssText = 'position:fixed;left:12px;bottom:12px;z-index:60;border:0;border-radius:999px;padding:10px 16px;font:800 15px Nunito,system-ui,sans-serif;background:#2b2d42;color:#fff;box-shadow:0 4px 12px rgba(0,0,0,.25);cursor:pointer';
+  document.body.appendChild(b);
+  setInterval(() => { b.hidden = !(S && S.submitted && isTester()); }, 700);
+  const wipeRec = () => new Promise(res => { try {
+    const r = indexedDB.open('btvn-recordings', 1);
+    r.onupgradeneeded = () => r.result.createObjectStore('rec');
+    r.onerror = () => res();
+    r.onsuccess = () => { try { const tx = r.result.transaction('rec', 'readwrite'), st = tx.objectStore('rec'), c = st.openCursor();
+      c.onsuccess = () => { const cur = c.result; if (!cur) return; if (String(cur.key).indexOf(STORE_KEY) === 0) cur.delete(); cur.continue(); };
+      tx.oncomplete = () => res(); tx.onerror = () => res(); } catch (e) { res(); } };
+  } catch (e) { res(); } });
+  b.onclick = async () => {
+    if (!confirm('Xoá bài đã làm của bài này và làm lại từ đầu? (chỉ tài khoản tester)')) return;
+    try { muteAway = true; } catch (e) {}
+    await wipeRec();
+    const ks = []; for (let i = 0; i < localStorage.length; i++){ const k = localStorage.key(i); if (k && k.indexOf(STORE_KEY) === 0) ks.push(k); }
+    ks.forEach(k => localStorage.removeItem(k)); // removeItem qua yumi-auth → xoá luôn bản đồng bộ trên máy chủ
+    setTimeout(() => location.reload(), 300);
+  };
+})();
 boot();
 </script>
 </body>

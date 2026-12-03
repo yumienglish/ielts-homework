@@ -317,7 +317,7 @@ span.fb.show.fin{display:inline;margin-left:4px}
 <header class="hero">
   <a class="pack" href="../">← All lessons</a>
   <h1>🏠 Unit 2 · House and home</h1>
-  <p>Mindset Foundation · Listening &amp; Speaking · Exercises 1–10</p>
+  <p>Mindset Foundation · Listening &amp; Speaking · Exercises 1–7, 10</p>
 </header>
 
 <main>
@@ -466,15 +466,17 @@ const EXS = [
       {id:'8', words:['have', 'double', 'single or', 'a', 'bed', 'do', 'you'], end:'?', show:'Do you have a single or double bed?', ans:['do you have a single or double bed']},
     ],
     hint:'Câu hỏi: <b>Từ để hỏi (What/Who/Where/Which) + do + you + động từ …?</b> · Với “be”: <b>Is it …?</b> · Giới từ (in, with, about, to) thường đứng cuối câu hỏi.'},
-  {n:10, type:'rec', short:'Speaking', title:'Speaking: record yourself.', max:240,
-    recLabel:'Ex 8 + Ex 10 – Read Rachel’s advert + answer 6 questions about your home',
-    how:'👉 Make <b>one</b> recording (up to 4 minutes): <b>1)</b> read Rachel’s advert in Ex 8 aloud, <b>2)</b> listen to each question 🔊 and answer it in 1–2 sentences. <span class="ya-vi">Ghi âm 1 lần: đọc to bài quảng cáo ở Ex 8, rồi trả lời 6 câu hỏi về nhà của em.</span>',
+  {n:10, type:'rec', short:'Speaking', title:'Speaking: record yourself.', max:180,
+    recLabel:'Ex 10 – Answer 6 questions about your home',
+    how:'👉 Make <b>one</b> recording (up to 3 minutes): listen to each question 🔊 and answer it in 1–2 sentences. <span class="ya-vi">Ghi âm 1 lần: nghe từng câu hỏi rồi trả lời về nhà của em.</span>',
     sounds:[1, 2, 3, 4, 5, 6].map(i => ({src:`audio/ex10-${i}.mp3`, label:'Q' + i})),
     prompt:`<div class="prompt"><b>Questions</b><ol style="margin:4px 0;padding-left:22px">
       <li>What type of home do you live in?</li><li>What do you like about your home?</li><li>Who do you live with?</li>
       <li>Which is your favourite room in your home and why do you like this room?</li><li>Where do you study?</li><li>Is it quiet where you live?</li></ol>
       <div class="muted small">e.g. “I live in a small flat in Hanoi. I like it because it’s quiet and near my school.”</div></div>`},
 ];
+// Cô bỏ bớt (03/12): Ex 8, 9 – giữ nguyên số bài theo sách; Ex 10 chỉ còn trả lời 6 câu hỏi (bỏ phần đọc quảng cáo Ex 8)
+for (let i = EXS.length; i--;) if ([8, 9].includes(EXS[i].n)) EXS.splice(i, 1);
 
 const NEXT = Object.fromEntries(EXS.map(e => [e.n, e]));
 const QEX = EXS.filter(e => ['drag', 'mc', 'text', 'wo'].includes(e.type));
@@ -1315,13 +1317,41 @@ function boot(){
   yaSync(); yaUI();
   build();
   renderRec();
-  if (S.name) showWork();
+  if (!S.name && YA && YA.me()) $('#startBtn').click(); // đã đăng nhập → vào thẳng bài, không hiện màn chọn avatar (cô 03/12)
+  else if (S.name) showWork();
   if (S.submitted) render();
   loadRec().then(() => {
     if (S.submitted && (RES || fixing())) renderSummary();
     if (S.submitted && (!S.sent || (S.submittedAt2 && !S.sent2))) send(); // lần trước gửi chưa xong → gửi tiếp (sau khi nạp ghi âm)
   });
 }
+/* ============ TESTER: nút làm lại từ đầu sau khi nộp (cô xem thử thay đổi trong bài – 03/12) ============ */
+// Chỉ tài khoản trong TESTERS thấy. Xoá bài làm trên máy (+ bản đồng bộ theo tài khoản, + ghi âm của bài này) rồi tải lại trang.
+(function(){
+  const TESTERS = ['thedukeofgamers'];
+  const isTester = () => { const m = window.YumiAuth && YumiAuth.ready() && YumiAuth.me(); return !!(m && TESTERS.includes(String(m.user || '').toLowerCase())); };
+  const b = document.createElement('button'); b.type = 'button'; b.id = 'testerRestart'; b.hidden = true;
+  b.textContent = '🔄 Restart (tester)';
+  b.style.cssText = 'position:fixed;left:12px;bottom:12px;z-index:60;border:0;border-radius:999px;padding:10px 16px;font:800 15px Nunito,system-ui,sans-serif;background:#2b2d42;color:#fff;box-shadow:0 4px 12px rgba(0,0,0,.25);cursor:pointer';
+  document.body.appendChild(b);
+  setInterval(() => { b.hidden = !(S && S.submitted && isTester()); }, 700);
+  const wipeRec = () => new Promise(res => { try {
+    const r = indexedDB.open('btvn-recordings', 1);
+    r.onupgradeneeded = () => r.result.createObjectStore('rec');
+    r.onerror = () => res();
+    r.onsuccess = () => { try { const tx = r.result.transaction('rec', 'readwrite'), st = tx.objectStore('rec'), c = st.openCursor();
+      c.onsuccess = () => { const cur = c.result; if (!cur) return; if (String(cur.key).indexOf(STORE_KEY) === 0) cur.delete(); cur.continue(); };
+      tx.oncomplete = () => res(); tx.onerror = () => res(); } catch (e) { res(); } };
+  } catch (e) { res(); } });
+  b.onclick = async () => {
+    if (!confirm('Xoá bài đã làm của bài này và làm lại từ đầu? (chỉ tài khoản tester)')) return;
+    try { muteAway = true; } catch (e) {}
+    await wipeRec();
+    const ks = []; for (let i = 0; i < localStorage.length; i++){ const k = localStorage.key(i); if (k && k.indexOf(STORE_KEY) === 0) ks.push(k); }
+    ks.forEach(k => localStorage.removeItem(k)); // removeItem qua yumi-auth → xoá luôn bản đồng bộ trên máy chủ
+    setTimeout(() => location.reload(), 300);
+  };
+})();
 boot();
 </script>
 </body>
