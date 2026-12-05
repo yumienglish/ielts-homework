@@ -405,8 +405,8 @@ const EXS = [
     how:'👉 Example: The roads were busy yesterday. → There <b>was a lot of traffic</b>.',
     items:[
       {id:'2', ctx:'This soup is very salty.', text:'There [[2]] in the soup.', gaps:{2:G(['is a lot of salt', 'is too much salt', 'is lots of salt', 'is so much salt'], 'Súp mặn = có nhiều muối: There is a lot of …', {drop:'there', dropEnd:'in the soup'})}},
-      {id:'3', ctx:'The box was empty.', text:'There [[3]] in the box.', gaps:{3:G(['was nothing'], 'Hộp rỗng = không có gì: There was …', {drop:'there', dropEnd:'in the box'})}},
-      {id:'4', ctx:'About 50 people came to the meeting.', text:'There [[4]] at the meeting.', gaps:{4:G(['were about 50 people', 'were about fifty people'], 'Nhiều người → were. Giữ “about 50”.', {drop:'there', dropEnd:'at the meeting'})}},
+      {id:'3', ctx:'The box was empty.', text:'There [[3]] in the box.', gaps:{3:G(['was nothing', 'was not anything'], 'Hộp rỗng = không có gì: There was nothing / There wasn’t anything …', {drop:'there', dropEnd:'in the box'})}},
+      {id:'4', ctx:'About 50 people came to the meeting.', text:'There [[4]] at the meeting.', gaps:{4:G(['were about 50 people', 'were about fifty people', 'were around 50 people', 'were around fifty people'], 'Nhiều người → were. Giữ “about 50”.', {drop:'there', dropEnd:'at the meeting'})}},
       {id:'5', ctx:'The film is very violent.', text:'There [[5]]', gaps:{5:G(['is a lot of violence in the film', 'is too much violence in the film', 'is lots of violence in the film'], 'violent (tính từ) → violence (danh từ): There is a lot of … in the film.', {drop:'there', w:'xl'})}},
       {id:'6', ctx:'I like this town – it’s lively.', text:'There [[6]]', gaps:{6:G(['is a lot to do in this town'], 'Thị trấn sôi động = có nhiều thứ để làm: There is a lot to do / a lot happening …',
         {drop:'there', w:'xl', kw:['a lot to do', 'lots to do', 'plenty to do', 'a lot happening', 'lots happening', 'a lot of places', 'lots of places', 'a lot of things to do', 'many things to do', 'many places', 'a lot going on'], hint:'Thị trấn sôi động = có nhiều thứ để làm: There is a lot to do / plenty to do / a lot happening …'})}},
@@ -988,6 +988,7 @@ function progress(){
 function checkGap(raw, g){
   raw = String(raw || '').trim();
   if (!raw) return {ok:false, msgs:[]};
+  if (g.drop && /^['’‘]s\b/i.test(raw)) raw = g.drop + raw;
   let ok;
   if (g.num) ok = g.ans.some(a => digits(a) === digits(raw));
   else if (g.code) ok = g.ans.some(a => squash(a) === squash(raw));
