@@ -21,7 +21,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font-family:Nunito,system-ui
 .hero p{margin:4px 0 0;opacity:.93;font-size:15.5px}
 .pack{display:inline-block;color:#fff;opacity:.9;font-size:14px;font-weight:700;text-decoration:none;background:rgba(255,255,255,.18);border-radius:999px;padding:3px 12px;margin-bottom:8px}
 .pack:hover{opacity:1;background:rgba(255,255,255,.28)}
-main{position:relative;z-index:2;max-width:880px;margin:-26px auto 0;padding:0 16px 130px}
+main{max-width:880px;margin:-26px auto 0;padding:0 16px 130px}
 .card{background:var(--card);border-radius:18px;box-shadow:0 4px 18px rgba(60,40,10,.07);padding:20px;margin-bottom:18px;border:1px solid var(--line)}
 @media (max-width:520px){.card{padding:16px 14px}}
 h2,h3{line-height:1.3}
@@ -317,7 +317,7 @@ span.fb.show.fin{display:inline;margin-left:4px}
 <header class="hero">
   <a class="pack" href="../">← All lessons</a>
   <h1>🏠 Unit 2 · House and home</h1>
-  <p>Mindset Foundation · Listening &amp; Speaking · Exercises 1–7, 10</p>
+  <p>Mindset Foundation · Listening &amp; Speaking · Exercises 1–5, 10</p>
 </header>
 
 <main>
@@ -476,7 +476,8 @@ const EXS = [
       <div class="muted small">e.g. “I live in a small flat in Hanoi. I like it because it’s quiet and near my school.”</div></div>`},
 ];
 // Cô bỏ bớt (03/12): Ex 8, 9 – giữ nguyên số bài theo sách; Ex 10 chỉ còn trả lời 6 câu hỏi (bỏ phần đọc quảng cáo Ex 8)
-for (let i = EXS.length; i--;) if ([8, 9].includes(EXS[i].n)) EXS.splice(i, 1);
+// 08/12 cô bỏ thêm Ex 6, 7
+for (let i = EXS.length; i--;) if ([6, 7, 8, 9].includes(EXS[i].n)) EXS.splice(i, 1);
 
 const NEXT = Object.fromEntries(EXS.map(e => [e.n, e]));
 const QEX = EXS.filter(e => ['drag', 'mc', 'text', 'wo'].includes(e.type));
@@ -977,6 +978,7 @@ function progress(){
 function checkGap(raw, g){
   raw = String(raw || '').trim();
   if (!raw) return {ok:false, msgs:[]};
+  if (g.drop && /^['’‘]s\b/i.test(raw)) raw = g.drop + raw;
   let ok;
   if (g.num) ok = g.ans.some(a => digits(a) === digits(raw));
   else if (g.code) ok = g.ans.some(a => squash(a) === squash(raw));

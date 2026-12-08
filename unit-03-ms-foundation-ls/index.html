@@ -317,7 +317,7 @@ span.fb.show.fin{display:inline;margin-left:4px}
 <header class="hero">
   <a class="pack" href="../">← All lessons</a>
   <h1>⚽ Unit 3 · Hobbies and leisure</h1>
-  <p>Mindset Foundation · Listening &amp; Speaking · Exercises 1–10</p>
+  <p>Mindset Foundation · Listening &amp; Speaking · Exercises 1–5, 8, 10</p>
 </header>
 
 <main>
@@ -472,6 +472,8 @@ const EXS = [
       <li>In picture A …</li><li>I can see … · There is / There are …</li><li>The activity looks … (fun, scary, hard work …)</li><li>I think … · I’d like to try it because …</li></ul>
       <div class="muted small">e.g. “In picture D, I can see some people in a boat on a river. The activity looks scary but fun.”</div></div>`},
 ];
+// Cô bỏ bớt (08/12): Ex 6, 7, 9 – giữ nguyên số bài theo sách
+for (let i = EXS.length; i--;) if ([6, 7, 9].includes(EXS[i].n)) EXS.splice(i, 1);
 
 const NEXT = Object.fromEntries(EXS.map(e => [e.n, e]));
 const QEX = EXS.filter(e => ['drag', 'mc', 'text', 'wo'].includes(e.type));
