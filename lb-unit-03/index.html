@@ -325,7 +325,7 @@ span.fb.show.fin{display:inline;margin-left:4px}
 <header class="hero">
   <a class="pack" href="../">← All lessons</a>
   <h1>🍽️ Language Builder · Unit 3</h1>
-  <p>Food and drink · Exercises 2, 4–7 · label, listen, match</p>
+  <p>Food and drink · Exercises 1–5 · label, listen, match</p>
 </header>
 
 <main>
@@ -435,7 +435,7 @@ const EXS = [
       {id:'3', text:'**A:** Could I have a [[3a]] of rice with egg, please? **B:** Yes, certainly. Would you like a drink with that? **A:** Yes, a [[3b]] of lemonade, please.',
         gaps:{'3a':{ans:['bowl'], hint:'Cơm đựng trong gì? Một cái bát.'}, '3b':{ans:['bottle'], hint:'Nước chanh đóng trong gì? Nghe âm cuối “-ttle”.'}}},
       {id:'4', text:'**A:** How can I help you? **B:** I’d like a [[4a]], please. **A:** With cheese, egg or [[4b]]? **B:** With cheese, please.',
-        gaps:{'4a':{ans:['sandwich'], hint:'Hai lát bánh mì kẹp nhân ở giữa.'}, '4b':{ans:['meat'], hint:'Cheese, egg hoặc … – một loại đồ ăn từ động vật (Ex 2, câu 4).'}}},
+        gaps:{'4a':{ans:['sandwich'], hint:'Hai lát bánh mì kẹp nhân ở giữa.'}, '4b':{ans:['meat'], hint:'Cheese, egg hoặc … – một loại đồ ăn từ động vật (Ex 1, câu 4).'}}},
     ]},
   {n:5, type:'mc', short:'In the cafeteria', title:'Listen to someone ordering food in a cafeteria. Choose the correct answers.',
     audio:{src:'audio/ex5.mp3', label:'Ordering in a cafeteria'},
@@ -500,8 +500,10 @@ const EXS = [
       <li>Pay by card. → Can I pay by card?</li></ul>
       <div class="muted small">e.g. “Hello. Have you got any chicken sandwiches? … Can I have a bowl of soup, please?”</div></div>`},
 ];
-// Cô bỏ bớt (08/12): Ex 1, 3, 8, 9, 10 – giữ nguyên số bài theo sách (không còn ghi âm)
+// Cô bỏ bớt (08/12): Ex 1, 3, 8, 9, 10 (không còn ghi âm)
 for (let i = EXS.length; i--;) if ([1, 3, 8, 9, 10].includes(EXS[i].n)) EXS.splice(i, 1);
+// 10/12 cô: số bài hiển thị đánh lại liền 1, 2, 3… (không dùng số trong sách); n (mã nội bộ, khóa chấm/nộp) giữ nguyên
+EXS.forEach((e, i) => { e.label = String(i + 1); if (e.recLabel) e.recLabel = e.recLabel.replace(/^Ex \d+/, 'Ex ' + e.label); });
 
 const NEXT = Object.fromEntries(EXS.map(e => [e.n, e]));
 const QEX = EXS.filter(e => ['drag', 'mc', 'text', 'wo'].includes(e.type));

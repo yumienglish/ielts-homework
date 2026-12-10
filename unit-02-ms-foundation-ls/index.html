@@ -317,7 +317,7 @@ span.fb.show.fin{display:inline;margin-left:4px}
 <header class="hero">
   <a class="pack" href="../">← All lessons</a>
   <h1>🏠 Unit 2 · House and home</h1>
-  <p>Mindset Foundation · Listening &amp; Speaking · Exercises 1–5, 10</p>
+  <p>Mindset Foundation · Listening &amp; Speaking · Exercises 1–6</p>
 </header>
 
 <main>
@@ -475,9 +475,11 @@ const EXS = [
       <li>Which is your favourite room in your home and why do you like this room?</li><li>Where do you study?</li><li>Is it quiet where you live?</li></ol>
       <div class="muted small">e.g. “I live in a small flat in Hanoi. I like it because it’s quiet and near my school.”</div></div>`},
 ];
-// Cô bỏ bớt (03/12): Ex 8, 9 – giữ nguyên số bài theo sách; Ex 10 chỉ còn trả lời 6 câu hỏi (bỏ phần đọc quảng cáo Ex 8)
+// Cô bỏ bớt (03/12): Ex 8, 9; Ex 10 chỉ còn trả lời 6 câu hỏi (bỏ phần đọc quảng cáo Ex 8)
 // 08/12 cô bỏ thêm Ex 6, 7
 for (let i = EXS.length; i--;) if ([6, 7, 8, 9].includes(EXS[i].n)) EXS.splice(i, 1);
+// 10/12 cô: số bài hiển thị đánh lại liền 1, 2, 3… (không dùng số trong sách); n (mã nội bộ, khóa chấm/nộp) giữ nguyên
+EXS.forEach((e, i) => { e.label = String(i + 1); if (e.recLabel) e.recLabel = e.recLabel.replace(/^Ex \d+/, 'Ex ' + e.label); });
 
 const NEXT = Object.fromEntries(EXS.map(e => [e.n, e]));
 const QEX = EXS.filter(e => ['drag', 'mc', 'text', 'wo'].includes(e.type));
