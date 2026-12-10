@@ -313,6 +313,42 @@ input.txt.w-s{width:6.5em} input.txt.w-m{width:9.5em} input.txt.w-l{width:15em} 
 .confetti{position:fixed;inset:0;pointer-events:none;z-index:59;overflow:hidden}
 .confetti i{position:absolute;top:-14px;width:9px;height:14px;border-radius:2px;animation:cf linear forwards}
 @keyframes cf{to{transform:translate(var(--dx),105vh) rotate(var(--r))}}
+/* ===== Chế độ chơi kiểu Duolingo (cô 11/12) ===== */
+body.quest #bar{display:none!important}
+body.quest #exs section.card.ex:not(.q-cur){display:none}
+body.quest .q-hide{display:none!important}
+body.quest .card.intro:not(.open){display:none}
+body.quest #lvls .lvl{cursor:default}
+body.quest #exs{padding-bottom:120px}
+body.quest section.card.ex.q-cur{min-height:46vh}
+#qtop{position:sticky;top:8px;z-index:20;background:#fff;border-radius:16px;padding:10px 12px;margin:0 0 14px;box-shadow:0 4px 14px rgba(0,0,0,.08)}
+.qt-row{display:flex;align-items:center;gap:8px}
+.qt-ex{font-weight:800;color:var(--exc,#14866d);flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.qt-fire{font-weight:800;color:#b9b2a6;background:#f5f1ea;border-radius:999px;padding:2px 10px}
+.qt-fire.hot{color:#ff6a00;background:#fff1e6;animation:pop .5s}
+.qt-btn{font:inherit;font-weight:700;border:1px solid var(--line);background:#fff;border-radius:999px;padding:3px 10px;cursor:pointer}
+.qt-track{height:12px;background:#ece7df;border-radius:999px;margin-top:8px;overflow:hidden}
+.qt-fill{height:100%;background:linear-gradient(90deg,#58cc02,#89e219);border-radius:999px;transition:width .5s}
+.qbar{position:fixed;left:0;right:0;bottom:0;z-index:40;background:#fff;border-top:2px solid #ece7df;padding:12px 14px calc(12px + env(safe-area-inset-bottom))}
+.qbar.right{background:#d7ffb8;border-top-color:#a5ed6e}.qbar.wrong{background:#ffdfe0;border-top-color:#ffb2b2}.qbar.info{background:#ddf4ff;border-top-color:#a7dcf7}
+.qb-in{max-width:880px;margin:0 auto;display:flex;align-items:center;gap:12px}
+.qb-msg{flex:1;display:flex;align-items:center;gap:10px;font-size:18px;min-width:0}
+.qbar.right .qb-msg{color:#3d7a00}.qbar.wrong .qb-msg{color:#c2272d}.qbar.info .qb-msg{color:#1b6fa0}
+.qb-hint{color:var(--muted);font-size:15.5px}
+.qb-sub{font-size:14px;font-weight:700;opacity:.85}
+.qb-btn{flex:none;min-width:130px;font-size:18px;padding:13px 20px;background:#58cc02;box-shadow:0 4px 0 #46a302}
+.qb-btn:disabled{background:#e5e5e5;color:#afafaf;box-shadow:0 4px 0 #cfcfcf;cursor:default}
+.qbar.wrong .qb-btn{background:#ff4b4b;box-shadow:0 4px 0 #d33131}
+.qbar.info .qb-btn{background:#1cb0f6;box-shadow:0 4px 0 #1899d6}
+.qav{width:42px;height:42px;border-radius:50%;object-fit:cover;display:grid;place-items:center;font-size:30px;line-height:42px;background:#fff;flex:none;box-shadow:0 2px 6px rgba(0,0,0,.12);animation:pop .4s}
+.qav.big{width:96px;height:96px;font-size:68px;line-height:96px;margin:0 auto}
+.q-ok{outline:3px solid #58cc02;outline-offset:4px;border-radius:12px}.q-bad{outline:3px solid #ff4b4b;outline-offset:4px;border-radius:12px}
+#qend{text-align:center;padding:26px 18px}#qend h2{margin:10px 0 4px;font-size:26px}
+.qe-stars{font-size:42px;letter-spacing:6px}.qe-stars .dim{filter:grayscale(1);opacity:.3}
+.qe-st{display:flex;justify-content:center;gap:14px;margin:12px 0}
+.qe-st div{background:#f5f1ea;border-radius:14px;padding:10px 16px;min-width:110px}.qe-st b{display:block;font-size:22px}.qe-st span{font-size:13px;color:var(--muted)}
+@keyframes pop{0%{transform:scale(.6)}70%{transform:scale(1.12)}100%{transform:scale(1)}}
+@media (max-width:520px){.qb-btn{min-width:110px;font-size:17px;padding:12px 14px}.qb-msg{font-size:16px}.qav{width:36px;height:36px;font-size:26px;line-height:36px}}
 /* ===== Khung INTRO (giải thích ngữ pháp ngắn) ===== */
 .intro h2{margin:0 0 10px;font-size:20px}
 .intro .cmp{display:grid;grid-template-columns:1fr 1fr;gap:12px}
@@ -505,7 +541,7 @@ let RES = null, sel = null;
 const fixing = () => S.submitted && !S.done;
 const retrying = () => fixing() && !!S.retrying;
 const r1ok = k => S.r1 ? S.r1.ok[k] : undefined;
-const editable = k => !S.submitted || (retrying() && r1ok(k) === false);
+const editable = k => (!S.submitted && !(S.ql && S.ql[k])) || (retrying() && r1ok(k) === false); // S.ql = câu đã Check ở chế độ chơi (khoá)
 const wrongKeys = () => S.r1 ? Object.keys(S.r1.ok).filter(k => S.r1.ok[k] === false) : [];
 
 /* ============ LÀM LẠI: chỉ hiện câu sai ============ */
@@ -968,11 +1004,11 @@ function exAns(ex){
 }
 const FUN_EX = () => EXS.filter(e => QEX.includes(e) || e === REC);
 const lvlsHtml = () => `<div class="lvls" id="lvls">${FUN_EX().map(e => `<button type="button" class="lvl" style="${exColor(e)}" data-go="${e.n}" aria-label="Go to Ex ${esc(e.label || e.n)}">${esc(e.label || e.n)}</button>`).join('')}</div>`;
-document.addEventListener('click', e => { const b = e.target.closest('[data-go]'); if (!b) return; const t = $('#ex' + b.dataset.go); if (t) t.scrollIntoView({behavior: 'smooth', block: 'start'}); });
+document.addEventListener('click', e => { const b = e.target.closest('[data-go]'); if (!b || document.body.classList.contains('quest')) return; const t = $('#ex' + b.dataset.go); if (t) t.scrollIntoView({behavior: 'smooth', block: 'start'}); });
 let FUN_SEEN = null, FUN_CHEER = {};
 function funUpdate(){
   const list = FUN_EX(); if (!list.length || !$('#lvls')) return;
-  const quiet = S.done || fixing() || FUN_SEEN === null, nowDone = new Set();
+  const quiet = S.done || fixing() || FUN_SEEN === null || qOn(), nowDone = new Set(); // chế độ chơi tự bắn pháo giấy khi Continue
   let tot = 0, dn = 0;
   list.forEach(ex => { const [d, t] = exAns(ex); tot += t; dn += d; const full = t > 0 && d === t;
     const c = $('#cnt' + ex.n); if (c) c.textContent = full ? '✅' : `${d}/${t}`;
@@ -1006,6 +1042,136 @@ function confetti(){
   document.body.appendChild(box); setTimeout(() => box.remove(), 2600);
 }
 
+/* ============ CHẾ ĐỘ CHƠI kiểu Duolingo (cô 11/12): 1 câu / màn hình → Check (khoá câu, đúng/sai ngay + âm thanh, KHÔNG lộ đáp án) → Continue;
+   🔥 chuỗi đúng, avatar cổ vũ, màn kết thúc có sao → Submit. Chỉ chạy trước lần nộp 1; điểm lần 1 = câu trả lời đầu tiên (như cũ). ============ */
+// QUEST_ALL = false → chỉ tài khoản tester (cô thử trước) hoặc máy có localStorage ielts-quest = 1 (bộ test); cô duyệt xong → true
+const QUEST_ALL = false;
+const qTester = () => { try { const m = window.YumiAuth && YumiAuth.ready() && YumiAuth.me(); return !!(m && ['thedukeofgamers'].includes(String(m.user || '').toLowerCase())) || localStorage.getItem('ielts-quest') === '1'; } catch (e) { return false; } };
+const qOn = () => (QUEST_ALL || qTester()) && !!S.startedAt && !S.submitted && !$('#work').hidden;
+{ let n = 0; const t = setInterval(() => { if (++n > 30) clearInterval(t); if (qOn() !== document.body.classList.contains('quest')) { qSync(); progress(); } }, 1000); } // đăng nhập xong muộn → bật chế độ chơi
+const qLocked = k => !!(S.ql && S.ql[k]);
+const Q_KEY_SEL = 'input.txt[data-k], .slot[data-k], .opts[data-k], .wohost[data-k]';
+let Q_FB = null; // {i, ok, n, t} sau khi bấm Check, chờ Continue
+function qSteps(){
+  const out = [];
+  document.querySelectorAll('#exs section.card.ex').forEach(sec => {
+    const ex = NEXT[sec.id.slice(2)]; if (!ex) return;
+    const parts = [...sec.querySelectorAll(ITEM_SEL)].filter(el => el.querySelector(Q_KEY_SEL));
+    const mk = el => ({sec, el, ex, keys:[...new Set([...el.querySelectorAll(Q_KEY_SEL)].map(x => x.dataset.k))]});
+    if (ex.type === 'rec') out.push({sec, el:sec, ex, keys:[], rec:true});
+    else if (parts.length && !ex.para) parts.forEach(el => out.push(mk(el)));
+    else out.push(mk(sec));
+  });
+  return out;
+}
+function qAnswered(k){
+  const t = (NEXT[k.split('-')[0]] || {}).type;
+  if (t === 'text') return !!(S.t[k] || '').trim();
+  if (t === 'mc') return S.mc[k] != null;
+  if (t === 'drag'){ const [n, id] = k.split('-'); return !!(S.d[n] || S.d[+n] || {})[id]; }
+  if (t === 'wo'){ const {it} = itemOf(k); return !!it && (S.wo[k] || []).length === it.words.length; }
+  return true;
+}
+const qStepDone = s => s.rec ? !!(S.ql && S.ql.__rec) : s.keys.every(qLocked);
+const qStepReady = s => s.rec ? !!S.rec : s.keys.every(qAnswered);
+let Q_AC = null;
+function qBeep(ok){
+  if (localStorage.getItem('ielts-sound') === 'off') return;
+  try { Q_AC = Q_AC || new (window.AudioContext || window.webkitAudioContext)(); const t0 = Q_AC.currentTime;
+    (ok ? [[660, 0], [990, .11]] : [[240, 0], [180, .14]]).forEach(([f, d]) => { const o = Q_AC.createOscillator(), g = Q_AC.createGain();
+      o.type = ok ? 'sine' : 'triangle'; o.frequency.value = f; g.gain.setValueAtTime(.0001, t0 + d); g.gain.exponentialRampToValueAtTime(ok ? .25 : .2, t0 + d + .02);
+      g.gain.exponentialRampToValueAtTime(.0001, t0 + d + (ok ? .22 : .26)); o.connect(g).connect(Q_AC.destination); o.start(t0 + d); o.stop(t0 + d + .3); });
+  } catch (e) {}
+}
+const Q_RIGHT = ['Awesome!', 'Great job!', 'You got it!', 'Nice one!', 'Perfect!', 'Brilliant!', 'Yes! Keep going!'];
+const Q_WRONG = ['Not quite – keep going!', 'Almost! You can fix it later.', 'No problem – next one!', 'Oops! You’ll get another try at the end.'];
+const qPick = a => a[Math.floor(Math.random() * a.length)];
+function qSync(){
+  const on = qOn(); document.body.classList.toggle('quest', on);
+  let bar = $('#qbar'), top = $('#qtop');
+  if (!on){ if (bar) bar.hidden = true; if (top) top.hidden = true; document.querySelectorAll('.q-cur,.q-hide,.q-ok,.q-bad').forEach(x => x.classList.remove('q-cur', 'q-hide', 'q-ok', 'q-bad')); return; }
+  if (!bar){ bar = document.createElement('div'); bar.id = 'qbar'; document.body.appendChild(bar);
+    bar.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; if (b.id === 'qCheck') qCheck(); if (b.id === 'qNext') qNext(); if (b.id === 'qSubmit') qSubmit(); }); }
+  if (!top){ top = document.createElement('div'); top.id = 'qtop'; $('#exs').prepend(top);
+    top.addEventListener('click', e => { if (e.target.closest('#qTips')) { const c = $('.card.intro'); if (c) { c.dataset.user = 1; c.classList.toggle('open'); if (c.classList.contains('open')) c.scrollIntoView({behavior:'smooth', block:'start'}); } }
+      if (e.target.closest('#qSnd')) { localStorage.setItem('ielts-sound', localStorage.getItem('ielts-sound') === 'off' ? 'on' : 'off'); qSync(); } }); }
+  bar.hidden = false; top.hidden = false;
+  const steps = qSteps(); if (!steps.length) return;
+  let i = Q_FB ? Q_FB.i : steps.findIndex(s => !qStepDone(s)); const end = i < 0;
+  if (end) i = steps.length - 1;
+  const cur = steps[i];
+  document.querySelectorAll('#exs section.card.ex').forEach(sec => sec.classList.toggle('q-cur', !end && sec === cur.sec));
+  document.querySelectorAll('#exs .q-hide').forEach(x => x.classList.remove('q-hide'));
+  if (!end && cur.el !== cur.sec) cur.sec.querySelectorAll(ITEM_SEL).forEach(el => { if (el !== cur.el && !el.contains(cur.el) && !cur.el.contains(el)) el.classList.add('q-hide'); });
+  const intro = $('.card.intro'); if (intro && !(S.ql && Object.keys(S.ql).length) && !intro.dataset.seen){ intro.classList.add('open'); intro.dataset.seen = 1; }
+  // thanh trên: Ex · câu, tiến độ, 🔥, tips, âm thanh
+  const done = steps.filter(qStepDone).length, inEx = steps.filter(s => s.sec === cur.sec), pos = inEx.indexOf(cur) + 1;
+  top.innerHTML = `<div class="qt-row"><span class="qt-ex" style="${exColor(cur.ex)}">${end ? '🏁 Finished' : `${exIcon(cur.ex)} Ex ${esc(cur.ex.label || cur.ex.n)} · ${pos}/${inEx.length}`}</span>`
+    + `<span class="qt-fire${(S.qs || 0) >= 2 ? ' hot' : ''}">🔥 ${S.qs || 0}</span>`
+    + (intro ? '<button type="button" class="qt-btn" id="qTips">📌 Tips</button>' : '')
+    + `<button type="button" class="qt-btn" id="qSnd" aria-label="Sound">${localStorage.getItem('ielts-sound') === 'off' ? '🔇' : '🔊'}</button></div>`
+    + `<div class="qt-track"><div class="qt-fill" style="width:${done / steps.length * 100}%"></div></div>`;
+  if (end){ qEnd(steps); return; }
+  if (Q_FB){
+    const fb = Q_FB, many = fb.t > 1;
+    bar.className = 'qbar ' + (fb.info ? 'info' : fb.ok ? 'right' : 'wrong');
+    bar.innerHTML = `<div class="qb-in"><div class="qb-msg">${avHtml(AV, 'qav')}<div><b>${fb.info ? (cur.rec ? '🎤 Saved!' : '👍 OK!') : fb.ok ? '✅ ' + esc(fb.say) : '❌ ' + esc(fb.say)}</b>`
+      + `${many && !fb.info ? `<div class="qb-sub">${fb.n}/${fb.t} correct</div>` : ''}${fb.ok && (S.qs || 0) >= 3 ? `<div class="qb-sub">🔥 ${S.qs} in a row!</div>` : ''}</div></div>`
+      + `<button type="button" class="btn qb-btn" id="qNext">Continue →</button></div>`;
+    cur.el.classList.toggle('q-ok', !fb.info && fb.ok); cur.el.classList.toggle('q-bad', !fb.info && !fb.ok);
+    return;
+  }
+  const ready = qStepReady(cur);
+  bar.className = 'qbar';
+  bar.innerHTML = `<div class="qb-in"><div class="qb-msg qb-hint">${cur.rec ? (S.rec ? 'Recorded ✔ – tap Check.' : 'Record your answer, then tap Check.') : ready ? 'Ready? Tap Check.' : 'Answer, then tap Check.'}</div>`
+    + `<button type="button" class="btn qb-btn" id="qCheck"${ready ? '' : ' disabled'}>Check</button></div>`;
+}
+function qCheck(){
+  const steps = qSteps(), i = steps.findIndex(s => !qStepDone(s)); if (i < 0) return;
+  const s = steps[i]; if (!qStepReady(s)) return;
+  S.ql = S.ql || {}; S.qok = S.qok || {};
+  const intro = $('.card.intro'); if (intro && !intro.dataset.user) intro.classList.remove('open'); // Tips tự mở ở câu đầu → đóng khi bắt đầu Check
+  if (s.rec || !s.keys.length){ S.ql.__rec = 1; save(); Q_FB = {i, info:true, ok:true, n:0, t:0}; qBeep(true); paintAll(); qSync(); return; }
+  const R = grade(); let n = 0;
+  s.keys.forEach(k => { const ok = !!(R.map[k] && R.map[k].ok); S.ql[k] = 1; S.qok[k] = ok; if (ok) n++; });
+  const ok = n === s.keys.length;
+  S.qs = ok ? (S.qs || 0) + 1 : 0; S.qbest = Math.max(S.qbest || 0, S.qs);
+  save(); Q_FB = {i, ok, n, t:s.keys.length, say:qPick(ok ? Q_RIGHT : Q_WRONG)}; qBeep(ok);
+  if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
+  paintAll(); qSync();
+}
+function qNext(){
+  if (!Q_FB) return; const steps = qSteps(), prev = steps[Q_FB.i]; Q_FB = null;
+  if (prev) prev.el.classList.remove('q-ok', 'q-bad');
+  const ni = steps.findIndex(s => !qStepDone(s)), nx = steps[ni];
+  if (prev && (!nx || nx.sec !== prev.sec)){ confetti(); cheer(`🎉 Ex ${prev.ex.label || prev.ex.n} done!`); }
+  qSync(); progress();
+  if (nx){ const t = nx.sec !== (prev && prev.sec) ? nx.sec : nx.el; setTimeout(() => { t.scrollIntoView({behavior:'smooth', block:nx.sec !== (prev && prev.sec) ? 'start' : 'center'});
+    const inp = nx.el.querySelector('input.txt:not([disabled])'); if (inp) inp.focus({preventScroll:true}); }, 60); }
+  else setTimeout(() => { const c = $('#qend'); if (c) c.scrollIntoView({behavior:'smooth', block:'center'}); }, 60);
+}
+function qEnd(steps){
+  const keys = steps.flatMap(s => s.keys), ok = keys.filter(k => S.qok && S.qok[k]).length, p = keys.length ? ok / keys.length : 1;
+  const stars = p >= .9 ? 3 : p >= .7 ? 2 : 1, bar = $('#qbar');
+  let card = $('#qend'); if (!card){ card = document.createElement('section'); card.id = 'qend'; card.className = 'card'; $('#exs').appendChild(card); if (!qEnd.shown){ qEnd.shown = 1; confetti(); } }
+  card.innerHTML = `<div class="qe-av">${avHtml(AV, 'qav big')}</div><h2>${stars === 3 ? 'Amazing!' : stars === 2 ? 'Well done!' : 'Good effort!'}</h2>`
+    + `<div class="qe-stars">${'⭐'.repeat(stars)}<span class="dim">${'⭐'.repeat(3 - stars)}</span></div>`
+    + `<div class="qe-st"><div><b>${ok}/${keys.length}</b><span>correct</span></div><div><b>🔥 ${S.qbest || 0}</b><span>best streak</span></div></div>`
+    + `<p class="muted">${ok < keys.length ? 'Submit now. Then you can fix the wrong answers (try 2).' : 'All correct! Submit your homework.'}</p>`;
+  bar.className = 'qbar right';
+  bar.innerHTML = `<div class="qb-in"><div class="qb-msg">${avHtml(AV, 'qav')}<b>🏁 All done!</b></div><button type="button" class="btn qb-btn" id="qSubmit">Submit ✔</button></div>`;
+  card.scrollIntoView({behavior:'smooth', block:'center'});
+}
+function qSubmit(){ $('#submitBtn').click(); if (S.submitted){ const c = $('#qend'); if (c) c.remove(); qSync(); } }
+document.addEventListener('keydown', e => {
+  if (e.key !== 'Enter' || e.isComposing || !document.body.classList.contains('quest')) return;
+  if (e.target.matches && e.target.matches('input.txt')){
+    const cur = document.querySelector('.q-cur'), nxt = cur && [...cur.querySelectorAll('input.txt')].filter(x => !x.disabled && x.offsetParent !== null);
+    if (nxt && nxt.indexOf(e.target) < nxt.length - 1) return; // còn ô sau trong câu này → để handler cũ chuyển ô
+    setTimeout(() => { const b = $('#qCheck:not([disabled])') || $('#qNext'); if (b) b.click(); }, 0);
+  } else if (!e.target.closest || !e.target.closest('input,textarea,button')){ const b = $('#qNext') || $('#qCheck:not([disabled])'); if (b){ e.preventDefault(); b.click(); } }
+});
+
 /* ============ TIẾN ĐỘ ============ */
 function answeredList(){
   const a = [];
@@ -1029,7 +1195,7 @@ function progress(){
     $('#progT').textContent = `Done ${done}/${a.length}`;
     $('#progF').style.width = done / a.length * 100 + '%';
   }
-  funUpdate();
+  funUpdate(); if (!Q_FB) qSync(); else if (!qOn()) { Q_FB = null; qSync(); }
 }
 
 /* ============ CHẤM ĐIỂM ============ */
