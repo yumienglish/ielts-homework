@@ -292,6 +292,17 @@ input.txt.w-s{width:6.5em} input.txt.w-m{width:9.5em} input.txt.w-l{width:15em} 
 .fbs{margin-top:8px}
 .exmap{display:block;width:100%;max-width:520px;margin:0 auto 12px;border-radius:12px;border:1px solid var(--line)}
 .pic .cap{font-weight:700;text-align:center;margin-top:6px}
+/* ===== Khung INTRO (giải thích ngữ pháp ngắn) ===== */
+.intro h2{margin:0 0 10px;font-size:20px}
+.intro .cmp{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media (max-width:640px){.intro .cmp{grid-template-columns:1fr}}
+.intro .tb{border-radius:14px;padding:12px 14px;border:2px solid}
+.intro .tb.s{background:#eaf4ff;border-color:#9cc8f5}.intro .tb.c{background:#fff1e6;border-color:#ffc49a}
+.intro .tb h3{margin:0 0 4px;font-size:17px}.intro .tb .f{font-weight:800;margin:0 0 6px}
+.intro .tb ul{margin:0;padding-left:18px}.intro .tb li{margin:4px 0;line-height:1.45}
+.intro .sig{display:inline-block;background:#fff;border-radius:999px;padding:1px 9px;margin:2px 3px 0 0;font-size:14px;font-weight:700;border:1px solid var(--line)}
+.intro .vi{color:var(--muted);font-size:14.5px;margin-top:6px}
+.intro .pair{margin-top:12px;background:#f5f1ea;border-radius:12px;padding:10px 14px;line-height:1.6}
 /* ===== Chấm bài gọn (Linh 01/12): ✅/❌ ngay cạnh câu trả lời, không hộp "Correct/Wrong"; 1 dòng 💡 dưới câu sai khi làm lại; màn đáp án: → đáp án đúng ===== */
 :root{--ic-ok:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Ccircle cx='10' cy='10' r='10' fill='%231f8a4c'/%3E%3Cpath d='M5.6 10.4l3 3 5.8-6.4' fill='none' stroke='white' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
   --ic-bad:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Ccircle cx='10' cy='10' r='10' fill='%23d64045'/%3E%3Cpath d='M6.6 6.6l6.8 6.8M13.4 6.6l-6.8 6.8' fill='none' stroke='white' stroke-width='2.5' stroke-linecap='round'/%3E%3C/svg%3E")}
@@ -385,6 +396,18 @@ const T = (id, text, gaps) => ({id, text, gaps});
 const G = (ans, hint, o) => Object.assign({ans, hint}, o || {});
 const OKW = ['OK', 'okay', 'correct'];
 const RULE = '<b>Present continuous</b> (am/is/are + V-ing) = đang xảy ra lúc nói / dạo này, tạm thời. <b>Present simple</b> = thói quen, sự thật, lúc nào cũng thế. <b>always + V-ing</b> = (phàn nàn) cứ hay làm gì quá nhiều.';
+const INTRO = `<h2>📌 I do or I am doing?</h2>
+<div class="cmp">
+  <div class="tb s"><h3>🔵 Present simple</h3><p class="f">I work · she works · do you work?</p>
+    <ul><li><b>Habits</b>: I usually <b>get up</b> at 7.</li><li><b>Facts</b>: Water <b>boils</b> at 100°C.</li><li><b>Long-term</b>: She <b>lives</b> in Manchester.</li></ul>
+    <div><span class="sig">always</span><span class="sig">usually</span><span class="sig">often</span><span class="sig">every day</span><span class="sig">never</span></div>
+    <div class="vi">Thói quen · sự thật · lâu dài</div></div>
+  <div class="tb c"><h3>🟠 Present continuous</h3><p class="f">I am working · she is working · are you working?</p>
+    <ul><li><b>Now</b>: Look! It <b>is raining</b>.</li><li><b>For a short time</b>: I<b>’m staying</b> with friends this week.</li><li><b>Changing</b>: My English <b>is getting</b> better.</li></ul>
+    <div><span class="sig">now</span><span class="sig">right now</span><span class="sig">Look!</span><span class="sig">today</span><span class="sig">this week</span><span class="sig">these days</span></div>
+    <div class="vi">Đang xảy ra · tạm thời · đang thay đổi</div></div>
+</div>
+<div class="pair">🔵 I <b>live</b> in Hanoi. <span class="vi">(lâu dài)</span><br>🟠 I<b>’m living</b> with my aunt this month. <span class="vi">(tạm thời)</span><br>⚠️ <b>always + -ing</b> = complaining: You<b>’re always losing</b> your keys! <span class="vi">(phàn nàn)</span></div>`;
 const EXS = [
   {n:1, type:'text', short:'OK or wrong?', w:'m',
     title:'Are the <b>bold</b> verbs OK? Type <b>OK</b>, or type the correct form.',
@@ -575,7 +598,8 @@ function exHtml(ex){
 function growTxt(el){ if (!el.closest('.dlg')) return; const n = el.value.length; if (n > 7){ el.classList.add('grow'); el.size = Math.min(n + 1, 40); } else { el.classList.remove('grow'); el.removeAttribute('size'); } }
 document.addEventListener('input', e => { if (e.target.matches && e.target.matches('input.txt')) growTxt(e.target); });
 function build(){
-  $('#exs').innerHTML = EXS.map(exHtml).join('');
+  // INTRO (tuỳ chọn, khai trong file dữ liệu) = khung giải thích ngắn ở đầu trang, vd. phân biệt 2 thì
+  $('#exs').innerHTML = (typeof INTRO !== 'undefined' && INTRO ? `<section class="card intro">${INTRO}</section>` : '') + EXS.map(exHtml).join('');
   // sắp xếp từ
   document.querySelectorAll('.wohost').forEach(host => host.addEventListener('click', e => {
     const k = host.dataset.k; if (!editable(k)) return;
