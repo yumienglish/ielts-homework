@@ -21,7 +21,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font-family:Nunito,system-ui
 .hero p{margin:4px 0 0;opacity:.93;font-size:15.5px}
 .pack{display:inline-block;color:#fff;opacity:.9;font-size:14px;font-weight:700;text-decoration:none;background:rgba(255,255,255,.18);border-radius:999px;padding:3px 12px;margin-bottom:8px}
 .pack:hover{opacity:1;background:rgba(255,255,255,.28)}
-main{position:relative;z-index:2;max-width:880px;margin:-26px auto 0;padding:0 16px 130px}
+main{max-width:880px;margin:-26px auto 0;padding:0 16px 130px}
 .card{background:var(--card);border-radius:18px;box-shadow:0 4px 18px rgba(60,40,10,.07);padding:20px;margin-bottom:18px;border:1px solid var(--line)}
 @media (max-width:520px){.card{padding:16px 14px}}
 h2,h3{line-height:1.3}
@@ -292,6 +292,38 @@ input.txt.w-s{width:6.5em} input.txt.w-m{width:9.5em} input.txt.w-l{width:15em} 
 .fbs{margin-top:8px}
 .exmap{display:block;width:100%;max-width:520px;margin:0 auto 12px;border-radius:12px;border:1px solid var(--line)}
 .pic .cap{font-weight:700;text-align:center;margin-top:6px}
+/* ===== Giao diện vui (cô 10/12) ===== */
+.hero-art{display:block;width:min(560px,100%);height:150px;object-fit:cover;margin:14px auto 0;border-radius:18px;border:3px solid rgba(255,255,255,.85);box-shadow:0 8px 20px rgba(0,0,0,.15)}
+@media (min-width:760px){.hero-art{height:190px}}
+.card.ex{border-top:6px solid var(--exc,#14866d)}
+.card.ex .badge{background:var(--exc,#14866d)}
+.ex-head{align-items:center}
+.ex-head .exico{font-size:24px;line-height:1;flex:none}
+.ex-cnt{margin-left:auto;flex:none;font-weight:800;font-size:14px;color:var(--exc);background:var(--exs);border-radius:999px;padding:3px 10px}
+.card.ex.exdone{box-shadow:0 0 0 3px var(--exs),0 6px 18px rgba(0,0,0,.06)}
+.lvls{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin:0 0 16px}
+.lvl{width:44px;height:44px;border-radius:50%;border:3px solid var(--exc);background:#fff;color:var(--exc);font:inherit;font-weight:800;font-size:17px;cursor:pointer;box-shadow:0 3px 0 var(--exs)}
+.lvl.done{background:var(--exc);color:#fff}
+.lvl.done::after{content:'✓';font-size:12px;margin-left:1px}
+.track{position:relative;overflow:visible!important}
+.mascot{position:absolute;top:50%;transform:translate(-50%,-50%);transition:left .45s cubic-bezier(.3,1.4,.6,1);pointer-events:none;z-index:2}
+.mascot .mav{width:28px;height:28px;border-radius:50%;object-fit:cover;display:grid;place-items:center;font-size:22px;line-height:28px;background:#fff;border:2px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.2)}
+#cheer{position:fixed;left:50%;top:18%;transform:translate(-50%,-20px) scale(.8);opacity:0;background:#fff;border-radius:999px;padding:10px 22px;font-weight:800;font-size:19px;box-shadow:0 10px 30px rgba(0,0,0,.18);z-index:60;pointer-events:none;transition:all .3s}
+#cheer.on{opacity:1;transform:translate(-50%,0) scale(1)}
+.confetti{position:fixed;inset:0;pointer-events:none;z-index:59;overflow:hidden}
+.confetti i{position:absolute;top:-14px;width:9px;height:14px;border-radius:2px;animation:cf linear forwards}
+@keyframes cf{to{transform:translate(var(--dx),105vh) rotate(var(--r))}}
+/* ===== Khung INTRO (giải thích ngữ pháp ngắn) ===== */
+.intro h2{margin:0 0 10px;font-size:20px}
+.intro .cmp{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media (max-width:640px){.intro .cmp{grid-template-columns:1fr}}
+.intro .tb{border-radius:14px;padding:12px 14px;border:2px solid}
+.intro .tb.s{background:#eaf4ff;border-color:#9cc8f5}.intro .tb.c{background:#fff1e6;border-color:#ffc49a}
+.intro .tb h3{margin:0 0 4px;font-size:17px}.intro .tb .f{font-weight:800;margin:0 0 6px}
+.intro .tb ul{margin:0;padding-left:18px}.intro .tb li{margin:4px 0;line-height:1.45}
+.intro .sig{display:inline-block;background:#fff;border-radius:999px;padding:1px 9px;margin:2px 3px 0 0;font-size:14px;font-weight:700;border:1px solid var(--line)}
+.intro .vi{color:var(--muted);font-size:14.5px;margin-top:6px}
+.intro .pair{margin-top:12px;background:#f5f1ea;border-radius:12px;padding:10px 14px;line-height:1.6}
 /* ===== Chấm bài gọn (Linh 01/12): ✅/❌ ngay cạnh câu trả lời, không hộp "Correct/Wrong"; 1 dòng 💡 dưới câu sai khi làm lại; màn đáp án: → đáp án đúng ===== */
 :root{--ic-ok:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Ccircle cx='10' cy='10' r='10' fill='%231f8a4c'/%3E%3Cpath d='M5.6 10.4l3 3 5.8-6.4' fill='none' stroke='white' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
   --ic-bad:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Ccircle cx='10' cy='10' r='10' fill='%23d64045'/%3E%3Cpath d='M6.6 6.6l6.8 6.8M13.4 6.6l-6.8 6.8' fill='none' stroke='white' stroke-width='2.5' stroke-linecap='round'/%3E%3C/svg%3E")}
@@ -318,6 +350,7 @@ span.fb.show.fin{display:inline;margin-left:4px}
   <a class="pack" href="../">← All lessons</a>
   <h1>✏️ Grammar · there & it · adverbs</h1>
   <p>Grammar in Use · Units 84 &amp; 110 · there … and it … · word order: adverbs with the verb</p>
+  <img class="hero-art" src="banner.webp" alt="">
 </header>
 
 <main>
@@ -588,7 +621,7 @@ function fillText(ex, it, t){
   }).replace(/___/g, () => slotHtml(ex.n, it.id)).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>');
 }
 function exHtml(ex){
-  const head = `<div class="ex-head"><span class="badge">Ex ${esc(ex.label || ex.n)}</span><h2>${ex.title}</h2></div>`;
+  const head = `<div class="ex-head"><span class="exico">${exIcon(ex)}</span><span class="badge">Ex ${esc(ex.label || ex.n)}</span><h2>${ex.title}</h2><span class="ex-cnt" id="cnt${ex.n}"></span></div>`;
   const listen = ex.audio ? `<div class="listen"><div class="lt">🎧 ${esc(ex.audio.label)}</div><audio class="player" controls preload="none" src="${ex.audio.src}"></audio></div>` : '';
   const snds = ex.sounds ? `<div class="snds">${ex.sounds.map(s => sndBtn(s.src, s.label)).join('')}</div>` : '';
   const how = ex.how ? `<p class="how">${ex.how}</p>` : '';
@@ -615,12 +648,13 @@ function exHtml(ex){
   } else if (ex.type === 'info'){
     body = ex.html || '';
   }
-  return `<section class="card ex" id="ex${ex.n}">${head}${listen}${snds}${how}${ex.top || ''}${ex.pin ? `<div class="pinbox">${ex.pin}</div>` : ''}${body}</section>`;
+  return `<section class="card ex" id="ex${ex.n}" style="${exColor(ex)}">${head}${listen}${snds}${how}${ex.top || ''}${ex.pin ? `<div class="pinbox">${ex.pin}</div>` : ''}${body}</section>`;
 }
 function growTxt(el){ if (!el.closest('.dlg')) return; const n = el.value.length; if (n > 7){ el.classList.add('grow'); el.size = Math.min(n + 1, 40); } else { el.classList.remove('grow'); el.removeAttribute('size'); } }
 document.addEventListener('input', e => { if (e.target.matches && e.target.matches('input.txt')) growTxt(e.target); });
 function build(){
-  $('#exs').innerHTML = EXS.map(exHtml).join('');
+  // INTRO (tuỳ chọn, khai trong file dữ liệu) = khung giải thích ngắn ở đầu trang, vd. phân biệt 2 thì
+  $('#exs').innerHTML = lvlsHtml() + (typeof INTRO !== 'undefined' && INTRO ? `<section class="card intro">${INTRO}</section>` : '') + EXS.map(exHtml).join('');
   // sắp xếp từ
   document.querySelectorAll('.wohost').forEach(host => host.addEventListener('click', e => {
     const k = host.dataset.k; if (!editable(k)) return;
@@ -958,6 +992,60 @@ async function loadRec(){
   renderRec(); progress();
 }
 
+/* ============ GIAO DIỆN VUI (cô 10/12): màu + icon từng Ex, đếm câu, hàng nút 1-2-3, avatar chạy trên thanh tiến độ, pháo giấy khi xong 1 Ex ============ */
+const EX_PAL = [['#ff7a45', '#fff3ec'], ['#3d8bfd', '#eef5ff'], ['#22b573', '#eafaf2'], ['#a066ff', '#f5efff'], ['#ff4f8b', '#fff0f5'], ['#e6a700', '#fff9e6'], ['#14a3b8', '#e9f8fa']];
+const exIdx = ex => Math.max(0, EXS.indexOf(ex));
+const exColor = ex => { const [c, s] = EX_PAL[exIdx(ex) % EX_PAL.length]; return `--exc:${c};--exs:${s}`; };
+const exIcon = ex => ex.type === 'rec' ? '🎤' : ex.audio || ex.sounds || ex.chipAudio ? '🎧' : ({drag: '🧲', mc: '👆', text: '✏️', wo: '🧩', info: '📖'})[ex.type] || '⭐';
+function exAns(ex){
+  if (ex.type === 'rec') return [S.rec ? 1 : 0, 1];
+  let a = [];
+  if (ex.type === 'drag') a = ex.items.map(it => !!S.d[ex.n][it.id]);
+  if (ex.type === 'mc') a = ex.items.map(it => S.mc[ex.n + '-' + it.id] != null);
+  if (ex.type === 'text') a = gapsOf(ex).map(g => !!(S.t[ex.n + '-' + g.g] || '').trim());
+  if (ex.type === 'wo') a = ex.items.map(it => (S.wo[ex.n + '-' + it.id] || []).length === it.words.length);
+  return [a.filter(Boolean).length, a.length];
+}
+const FUN_EX = () => EXS.filter(e => QEX.includes(e) || e === REC);
+const lvlsHtml = () => `<div class="lvls" id="lvls">${FUN_EX().map(e => `<button type="button" class="lvl" style="${exColor(e)}" data-go="${e.n}" aria-label="Go to Ex ${esc(e.label || e.n)}">${esc(e.label || e.n)}</button>`).join('')}</div>`;
+document.addEventListener('click', e => { const b = e.target.closest('[data-go]'); if (!b) return; const t = $('#ex' + b.dataset.go); if (t) t.scrollIntoView({behavior: 'smooth', block: 'start'}); });
+let FUN_SEEN = null, FUN_CHEER = {};
+function funUpdate(){
+  const list = FUN_EX(); if (!list.length || !$('#lvls')) return;
+  const quiet = S.done || fixing() || FUN_SEEN === null, nowDone = new Set();
+  let tot = 0, dn = 0;
+  list.forEach(ex => { const [d, t] = exAns(ex); tot += t; dn += d; const full = t > 0 && d === t;
+    const c = $('#cnt' + ex.n); if (c) c.textContent = full ? '✅' : `${d}/${t}`;
+    const sec = $('#ex' + ex.n); if (sec) sec.classList.toggle('exdone', full);
+    const l = $(`.lvl[data-go="${ex.n}"]`); if (l) l.classList.toggle('done', full);
+    if (full) nowDone.add(ex.n); });
+  if (!quiet) nowDone.forEach(n => { if (!FUN_SEEN.has(n)) { const ex = list.find(e => e.n === n); confetti(); cheer(`🎉 Ex ${ex.label || ex.n} done!`); } });
+  FUN_SEEN = nowDone;
+  // avatar chạy theo thanh tiến độ
+  const tr = $('#progF') && $('#progF').parentNode; if (tr && !S.done){
+    let m = tr.querySelector('.mascot'); if (!m){ m = document.createElement('div'); m.className = 'mascot'; tr.appendChild(m); }
+    if (m.dataset.av !== String(AV)) { m.innerHTML = avHtml(AV, 'mav'); m.dataset.av = String(AV); }
+    m.style.left = (tot ? dn / tot * 100 : 0) + '%';
+  }
+  if (!quiet && tot){ const p = dn / tot;
+    [[.5, '💪 Halfway there!'], [.9, '🚀 Almost done!']].forEach(([k, msg]) => { if (p >= k && !FUN_CHEER[k]) { FUN_CHEER[k] = 1; if (p < 1) cheer(msg); } }); }
+  if (FUN_SEEN && tot) Object.keys(FUN_CHEER).forEach(k => { if (dn / tot < +k) delete FUN_CHEER[k]; });
+}
+function cheer(msg){
+  let t = $('#cheer'); if (!t){ t = document.createElement('div'); t.id = 'cheer'; document.body.appendChild(t); }
+  t.textContent = msg; t.classList.remove('on'); void t.offsetWidth; t.classList.add('on');
+  clearTimeout(cheer.t); cheer.t = setTimeout(() => t.classList.remove('on'), 1800);
+}
+function confetti(){
+  if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const box = document.createElement('div'); box.className = 'confetti';
+  const cols = ['#ff7a45', '#3d8bfd', '#22b573', '#a066ff', '#ff4f8b', '#ffd23f'];
+  for (let i = 0; i < 46; i++){ const p = document.createElement('i');
+    p.style.cssText = `left:${Math.random() * 100}%;background:${cols[i % cols.length]};animation-delay:${Math.random() * .25}s;animation-duration:${1.3 + Math.random() * .9}s;--dx:${(Math.random() - .5) * 160}px;--r:${Math.random() * 720 - 360}deg`;
+    box.appendChild(p); }
+  document.body.appendChild(box); setTimeout(() => box.remove(), 2600);
+}
+
 /* ============ TIẾN ĐỘ ============ */
 function answeredList(){
   const a = [];
@@ -981,6 +1069,7 @@ function progress(){
     $('#progT').textContent = `Done ${done}/${a.length}`;
     $('#progF').style.width = done / a.length * 100 + '%';
   }
+  funUpdate();
 }
 
 /* ============ CHẤM ĐIỂM ============ */
