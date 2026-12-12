@@ -350,6 +350,15 @@ body.quest section.card.ex.q-cur{min-height:46vh}
 .qe-st{display:flex;justify-content:center;gap:14px;margin:12px 0}
 .qe-st div{background:#f5f1ea;border-radius:14px;padding:10px 16px;min-width:110px}.qe-st b{display:block;font-size:22px}.qe-st span{font-size:13px;color:var(--muted)}
 @keyframes pop{0%{transform:scale(.6)}70%{transform:scale(1.12)}100%{transform:scale(1)}}
+/* Listening (cô 12/12): cả bài 1 màn, sai → nghe lại sửa 1 lần → đáp án + transcript (bấm 1 dòng = nghe lại đúng đoạn đó) */
+.tx{margin:16px 0 0;border:2px dashed var(--exc,#14866d);border-radius:14px;padding:10px 10px 8px;background:#fffdf8}
+.tx-h{font-weight:800;margin:0 0 2px;color:var(--exc,#14866d)}.tx-s{font-size:13.5px;color:var(--muted);margin:0 0 6px}
+.txl{display:flex;gap:8px;align-items:flex-start;width:100%;text-align:left;font:inherit;font-size:15.5px;line-height:1.5;background:none;border:0;border-radius:10px;padding:6px 8px;cursor:pointer;color:inherit}
+.txl:hover{background:var(--exs,#f2f7f5)}.txl.on{background:#fff3c4}
+.txl .tp{flex:none;min-width:46px;text-align:center;font-size:13px;font-weight:800;color:var(--exc,#14866d);background:var(--exs,#eef);border-radius:999px;padding:1px 8px;margin-top:2px}
+.txl.on .tp{background:var(--exc,#14866d);color:#fff}
+.txl .who{font-weight:800;margin-right:4px}.txl b.k{background:#d7ffb8;border-radius:4px;padding:0 3px}
+.fb .tip{color:#9a5b00;font-weight:600}
 @media (max-width:520px){.qb-btn{min-width:110px;font-size:17px;padding:12px 14px}.qb-msg{font-size:16px}.qav{width:36px;height:36px;font-size:26px;line-height:36px}}
 /* ===== Khung INTRO (giải thích ngữ pháp ngắn) ===== */
 .intro h2{margin:0 0 10px;font-size:20px}
@@ -546,6 +555,55 @@ const EXS = [
       <li>Which is your favourite room in your home and why do you like this room?</li><li>Where do you study?</li><li>Is it quiet where you live?</li></ol>
       <div class="muted small">e.g. “I live in a small flat in Hanoi. I like it because it’s quiet and near my school.”</div></div>`},
 ];
+// Transcript (cô 12/12): hiện sau khi làm xong phần nghe; bấm 1 dòng = phát lại đúng đoạn đó (giây trong file nghe, chép bằng whisper + soát tay)
+const TX = {
+  2:[[0.0, 5.2, 'One. Eleven forty-five a.m. → **11:45 a.m.**'], [6.9, 12.2, 'Two. Five hundred and fifty square metres → **550 m²**'],
+    [14.3, 25.3, 'Three. Three seven five nine, two nine six, four double O → **3759 296400**'], [26.8, 32.0, 'Four. Six and a half kilometres → **6½ km**'],
+    [33.8, 38.4, 'Five. Twelve twenty-five p.m. → **12:25 p.m.**'], [40.1, 46.1, 'Six. Four hundred and sixty-five thousand euros → **€465,000**'],
+    [47.8, 55.9, 'Seven. Two hundred and thirty thousand, five hundred and fifty-five dollars → **$230,555**'],
+    [57.6, 69.5, 'Eight. Oh oh eight one, six seven nine, two three one → **0081 679231**']],
+  3:[[0.3, 3.5, 'Hello, Summerton Estate Agents. Can I help you?', 'Agent'], [3.9, 7.2, 'Hello, yes, my name’s John **Bailey**.', 'John'],
+    [7.6, 14.8, 'That’s **B-A-I-L-E-Y**.', 'John'], [15.4, 19.3, 'And I’m calling on behalf of my boss, Denise **Smythe**.', 'John'],
+    [20.3, 27.4, 'That’s **S-M-Y-T-H-E**.', 'John'], [28.3, 32.6, 'She’d like to come and see the detached house for sale in Newton, **Worcester**.', 'John'],
+    [33.5, 35.6, 'Newton in Gloucester?', 'Agent'], [36.0, 38.9, 'No, Newton in Worcester.', 'John'],
+    [39.7, 48.7, '**W-O-R-C-E-S-T-E-R**.', 'John'], [49.4, 61.2, 'Ah, OK, I see. We’ve actually got several detached houses for sale in Newton at the moment. Do you know which street it’s on?', 'Agent'],
+    [61.3, 66.7, 'Oh yes, of course. It’s the house on **Cartmel** Road.', 'John'], [67.1, 76.5, 'That’s **C-A-R-T-M-E-L**.', 'John'],
+    [77.6, 81.0, 'And when would Ms Smythe like to see the property?', 'Agent'], [81.5, 85.0, 'On Friday, if possible. In the afternoon.', 'John'],
+    [85.3, 91.5, 'My colleague, Jerzy **Czaplik**, is available at 3.30 on Friday afternoon.', 'Agent'], [92.0, 94.6, 'Yes, that would be fine for Ms Smythe.', 'John'],
+    [95.1, 96.9, 'So that’s Jerzy …?', 'John'], [97.2, 105.6, 'Yes, Jerzy Czaplik. **C-Z-A-P-L-I-K**.', 'Agent'],
+    [106.3, 113.3, 'Thank you. If I need to contact you before Friday, should I call you on this number?', 'John'],
+    [113.7, 119.5, 'Yes, please. If I’m not available, just ask for my colleague, Mary **Kupah**.', 'Agent'],
+    [120.2, 125.8, 'Is that Cooper? C-O-O-P-E-R?', 'John'], [126.1, 133.1, 'No, it’s Kupah. **K-U-P-A-H**.', 'Agent'],
+    [133.6, 136.5, 'OK. Thank you very much.', 'John'], [136.7, 138.3, 'Thank you. Goodbye. – Bye!', 'Agent']],
+  4:[[0.3, 6.8, 'This is a large detached house in a quiet street close to the centre of the village.'],
+    [7.5, 15.2, 'You can walk to schools and shops, and the train station is only one and a half kilometres away.'],
+    [16.6, 23.4, 'Last year, there was some building work which made the study and the dining room bigger,'],
+    [24.1, 28.3, 'and the owners made **the attic** into an extra bedroom,'],
+    [29.0, 35.3, 'so the total area of the house is now about **150 square metres**;'], [35.9, 40.4, 'before, it was only 120 square metres.'],
+    [42.4, 48.0, 'The house has four bedrooms, so it’s a good size for a family with children.'],
+    [49.8, 52.7, 'The largest bedroom has **a private bathroom**.'],
+    [53.8, 60.9, 'One of the other bedrooms has a private shower room and the other two bedrooms have lots of cupboards.'],
+    [62.4, 71.7, 'On the ground floor, apart from the hall, the study and the dining room, there’s a lounge and a very big kitchen.'],
+    [73.7, 77.1, 'There isn’t a large garden at the front of the house,'],
+    [77.2, 85.2, 'but there’s a very pleasant, large, sunny **garden at the back** of the house, where you can have barbecues in the summer.'],
+    [86.9, 90.9, 'You can get to the garden through glass doors from the lounge.'],
+    [92.3, 99.4, 'There’s no garage, but there’s enough space to park two cars on the road at the front of the house.'],
+    [100.7, 107.9, 'The owners have spent a lot of money on the house over the years and kept it in very good condition,'],
+    [108.3, 113.8, 'so they’re hoping to sell it for about **350,000 euros**.'], [114.4, 117.9, 'I agree, and I think this is a very good price …']],
+  5:[[0.2, 12.7, 'If you’re interested in this house and would like to see it, the viewing times are Monday to **Thursday** between 9.30 a.m. and **5.30** p.m.,'],
+    [13.3, 18.5, 'and Saturday from **10** a.m. until 4 p.m.'], [19.5, 24.6, 'I’m afraid it isn’t possible to see the house on Fridays or Sundays.'],
+    [25.7, 29.6, 'If you’d like to see the house, you should call Mark Smith'], [29.8, 38.7, 'on 0073 **59 10 21**.'],
+    [39.3, 44.7, 'If Mark isn’t available, you should ask for Amanda **Speirs**.'], [45.0, 51.4, 'That’s **S-P-E-I-R-S**.'],
+    [51.9, 55.9, 'She’ll also be able to make the arrangements for you.'],
+    [57.2, 62.9, 'Amanda’s quite often out of the office, so I’ll give you her mobile phone number.'], [63.3, 73.9, 'It’s **1994 62 58 73**.'],
+    [75.0, 80.4, 'Both Mark and Amanda will also be happy to answer your questions.'],
+    [81.2, 88.7, 'They can take your personal details and suggest other houses and flats which might be of interest to you.'],
+    [90.5, 93.9, 'If you prefer, you can visit one of our offices.'],
+    [94.4, 104.1, 'Our main office, where you can find Mark and Amanda, is right in the centre of Chesterford, at 279 **Manor** Road.'],
+    [104.4, 110.3, 'That’s **M-A-N-O-R**.'], [111.0, 121.0, 'I’ll give you the postcode as well. It’s CD3 9AG.'],
+    [122.1, 127.6, 'But we also have another office at 35 Market Street,'], [127.9, 136.2, 'and the postcode there is **CD5 7EJ**.']],
+};
+EXS.forEach(e => { if (TX[e.n]) e.tx = TX[e.n].map(([t0, t1, text, who]) => ({t0, t1, text, who})); });
 // Cô bỏ bớt (03/12): Ex 8, 9; Ex 10 chỉ còn trả lời 6 câu hỏi (bỏ phần đọc quảng cáo Ex 8)
 // 08/12 cô bỏ thêm Ex 6, 7
 for (let i = EXS.length; i--;) if ([6, 7, 8, 9].includes(EXS[i].n)) EXS.splice(i, 1);
@@ -557,6 +615,10 @@ const QEX = EXS.filter(e => ['drag', 'mc', 'text', 'wo'].includes(e.type));
 const DRAG = EXS.filter(e => e.type === 'drag').map(e => e.n);
 const REC = EXS.find(e => e.type === 'rec') || null;
 const REC_MAX = REC ? REC.max || 180 : 0;
+const isListen = ex => !!(ex.audio || ex.sounds || ex.chipAudio || (ex.items || []).some(it => it.snd));
+// transcript: ex.tx = [{t0, t1, text, who?}] (đoạn trong file nghe của bài) hoặc [{src, lab, text}] (file nghe riêng); không khai → tự dựng từ chip / 🔊 từng câu
+const txOf = ex => ex.tx || (ex.chipAudio ? ex.bank.map((w, i) => ({src:ex.chipAudio[w], lab:String.fromCharCode(65 + i), text:w}))
+  : ex.type === 'mc' && (ex.items || []).some(it => it.snd) ? ex.items.map(it => ({src:it.snd, lab:it.no || it.id, text:it.opts[it.a]})) : null);
 const gapsOf = ex => ex.items.flatMap(it => Object.entries(it.gaps || {}).map(([g, v]) => ({...v, g, it})));
 const SECTIONS = QEX.map(e => ({id:String(e.n), label:e.label || String(e.n), title:`Ex ${e.label || e.n} ${e.short || e.title}`}));
 
@@ -576,6 +638,9 @@ const fixing = () => S.submitted && !S.done;
 const retrying = () => fixing() && !!S.retrying;
 const r1ok = k => S.r1 ? S.r1.ok[k] : undefined;
 const editable = k => (!S.submitted && !(S.ql && S.ql[k])) || (retrying() && r1ok(k) === false); // S.ql = câu đã Check ở chế độ chơi (khoá)
+// chế độ chơi: câu đã Check → ✅/❌ theo câu trả lời hiện tại; S.qv[k] = đã hiện đáp án
+const qRes = k => !S.submitted && S.ql && S.ql[k] ? grade().map[k] || null : null;
+const qShow = k => !!(S.qv && S.qv[k]);
 const wrongKeys = () => S.r1 ? Object.keys(S.r1.ok).filter(k => S.r1.ok[k] === false) : [];
 
 /* ============ LÀM LẠI: chỉ hiện câu sai ============ */
@@ -678,8 +743,31 @@ function exHtml(ex){
   } else if (ex.type === 'info'){
     body = ex.html || '';
   }
-  return `<section class="card ex" id="ex${ex.n}" style="${exColor(ex)}">${head}${listen}${snds}${how}${ex.top || ''}${ex.pin ? `<div class="pinbox">${ex.pin}</div>` : ''}${body}</section>`;
+  return `<section class="card ex" id="ex${ex.n}" style="${exColor(ex)}">${head}${listen}${snds}${how}${ex.top || ''}${ex.pin ? `<div class="pinbox">${ex.pin}</div>` : ''}${body}${txHtml(ex)}</section>`;
 }
+function txHtml(ex){
+  const L = isListen(ex) && txOf(ex); if (!L || !L.length) return '';
+  const fmt = t => esc(t).replace(/\*\*(.+?)\*\*/g, '<b class="k">$1</b>');
+  return `<div class="tx" id="tx${ex.n}" hidden><div class="tx-h">📜 Transcript</div><div class="tx-s">Tap a line to hear it again.</div>${L.map((l, i) =>
+    `<button type="button" class="txl" data-x="${ex.n}" data-i="${i}"><span class="tp">${l.src ? '🔊 ' + esc(l.lab || '') : '▶ ' + clock(l.t0)}</span><span>${l.who ? `<span class="who">${esc(l.who)}:</span>` : ''}${fmt(l.text)}</span></button>`).join('')}</div>`;
+}
+const txShown = ex => S.done || !!(S.qx && S.qx[ex.n] === 'v');
+function txSync(){ EXS.forEach(ex => { const b = $('#tx' + ex.n); if (b) b.hidden = !txShown(ex); }); }
+let TXA = null, TXT = 0;
+function txStop(){ clearInterval(TXT); if (TXA){ TXA.pause(); TXA = null; } document.querySelectorAll('.txl.on').forEach(x => x.classList.remove('on')); }
+document.addEventListener('click', e => {
+  const b = e.target.closest('.txl'); if (!b) return;
+  const ex = NEXT[b.dataset.x], l = (txOf(ex) || [])[+b.dataset.i]; if (!l) return;
+  txStop(); document.querySelectorAll('audio').forEach(a => a.pause()); if (cSnd) cSnd.pause();
+  b.classList.add('on');
+  if (l.src){ TXA = new Audio(l.src); TXA.onended = TXA.onerror = () => b.classList.remove('on'); TXA.play().catch(() => {}); return; }
+  const a = $('#ex' + ex.n + ' audio.player'); if (!a) return;
+  const seek = () => { try { a.currentTime = l.t0; } catch (_) {} };
+  if (a.readyState >= 1) seek(); else { a.preload = 'auto'; a.addEventListener('loadedmetadata', seek, {once:true}); }
+  a.play().catch(() => {});
+  TXT = setInterval(() => { if (a.readyState >= 1 && a.currentTime < l.t0 - 0.5) seek();
+    if (a.currentTime >= l.t1 || (a.paused && a.readyState >= 1 && a.currentTime > l.t0)){ a.pause(); clearInterval(TXT); b.classList.remove('on'); } }, 100);
+});
 function growTxt(el){ if (!el.closest('.dlg')) return; const n = el.value.length; if (n > 7){ el.classList.add('grow'); el.size = Math.min(n + 1, 40); } else { el.classList.remove('grow'); el.removeAttribute('size'); } }
 document.addEventListener('input', e => { if (e.target.matches && e.target.matches('input.txt')) growTxt(e.target); });
 function build(){
@@ -742,8 +830,9 @@ function renderMC(){
     const k = ex.n + '-' + it.id, box = $(`.opts[data-k="${k}"]`), pick = S.mc[k];
     box.querySelectorAll('.opt').forEach(b => {
       const i = +b.dataset.i;
-      let cls = 'opt';
-      if (S.done) cls += i === it.a ? ' right' : i === pick ? ' wrong' : '';
+      let cls = 'opt'; const q = qRes(k);
+      if (q) cls += qShow(k) ? (i === it.a ? ' right' : i === pick ? ' wrong' : '') : i === pick ? (q.ok ? ' right' : ' wrong') : '';
+      else if (S.done) cls += i === it.a ? ' right' : i === pick ? ' wrong' : '';
       else if (fixing() && r1ok(k)) cls += i === pick ? ' right' : '';
       else if (i === pick) cls += fixing() && S.r1.ans[k] === it.opts[i] ? ' wrong' : ' on';
       b.className = cls; b.disabled = !editable(k);
@@ -752,8 +841,8 @@ function renderMC(){
 }
 function renderWO(k){
   const {it} = itemOf(k), picked = S.wo[k] || [], ed = editable(k);
-  const r = S.done && RES ? RES.map[k] : null;
-  const st = r ? (r.ok ? ' ok' : ' bad') : fixing() ? (r1ok(k) ? ' ok' : curAns(k) === S.r1.ans[k] ? ' bad' : '') : '';
+  const r = S.done && RES ? RES.map[k] : null, q = qRes(k);
+  const st = q ? (q.ok ? ' ok' : ' bad') : r ? (r.ok ? ' ok' : ' bad') : fixing() ? (r1ok(k) ? ' ok' : curAns(k) === S.r1.ans[k] ? ' bad' : '') : '';
   const chip = i => `<span class="chip" data-i="${i}">${esc(it.words[i])}</span>`;
   const rest = it.words.map((_, i) => i).filter(i => !picked.includes(i));
   $('#wo-' + k).innerHTML =
@@ -761,6 +850,7 @@ function renderWO(k){
     (ed ? `<div class="wo-bank">${rest.map(chip).join('')}${picked.length ? '<button type="button" class="wo-reset" aria-label="Start again">↺ again</button>' : ''}</div>` : '') +
     fbBox(k);
   if (r) paintFb('fb-' + k, [r]);
+  else if (q || (S.qx && !S.submitted)) qFb(k);
   else if (fixing()) paintFb('fb-' + k, [{key:k, ok:r1ok(k)}], fixFbHtml);
 }
 function paintInputs(){
@@ -768,7 +858,9 @@ function paintInputs(){
     const k = el.dataset.k;
     el.value = S.t[k] || ''; el.disabled = !editable(k); growTxt(el);
     el.classList.remove('ok', 'bad');
-    if (S.done && RES){ const r = RES.map[k]; if (r) el.classList.add(r.ok ? 'ok' : 'bad'); }
+    const q = qRes(k);
+    if (q) el.classList.add(q.ok ? 'ok' : 'bad');
+    else if (S.done && RES){ const r = RES.map[k]; if (r) el.classList.add(r.ok ? 'ok' : 'bad'); }
     else if (fixing()){ const o = r1ok(k); if (o) el.classList.add('ok'); else if (curAns(k) === (S.r1.ans[k] || '')) el.classList.add('bad'); }
   });
 }
@@ -780,7 +872,7 @@ function renderDrag(ex){
   const cfg = NEXT[ex], D = S.d[ex], used = Object.values(D);
   const free = cfg.reuse ? cfg.bank : cfg.bank.filter(w => !used.includes(w));
   const bank = $('#bank' + ex);
-  bank.hidden = S.done || (fixing() && !cfg.items.some(it => editable(`${ex}-${it.id}`)));  // xem kết quả: không ô nào sửa được → ẩn
+  bank.hidden = S.done || ((fixing() || !S.submitted) && !cfg.items.some(it => editable(`${ex}-${it.id}`)));  // xem kết quả: không ô nào sửa được → ẩn
   bank.innerHTML = `<div class="bank-h">👆 Drag into a box, or tap then tap a box.</div>` + (free.length
     ? free.map(w => `<span class="chip${NEXT[ex].chipAudio ? ' au' : ''}${sel && sel.ex === ex && sel.w === w ? ' sel' : ''}" data-w="${esc(w)}">${chipTxt(ex, w)}</span>`).join('')
     : `<span class="empty">${retrying() ? "👆 Tap a word in a red box to take it out, then try again." : "All used 👍"}</span>`);
@@ -794,8 +886,9 @@ function renderSlot(ex, id){
   const host = $(`#slot-${ex}-${id}`);
   const k = `${ex}-${id}`, ed = editable(k);
   const w = S.d[ex][id];
-  let st = '';
-  if (S.done && RES){ const r = RES.map[k]; st = r ? (r.ok == null ? ' wait' : r.ok ? ' ok' : ' bad') : ''; }
+  let st = ''; const q = qRes(k);
+  if (q) st = q.ok ? ' ok' : ' bad';
+  else if (S.done && RES){ const r = RES.map[k]; st = r ? (r.ok == null ? ' wait' : r.ok ? ' ok' : ' bad') : ''; }
   else if (fixing()){ const o = r1ok(k); st = o == null ? ' wait' : o ? ' ok' : w === S.r1.ans[k] ? ' bad' : ''; }
   const chip = w ? `<span class="chip in" data-w="${esc(w)}">${chipTxt(ex, w)}</span>` : '';
   host.innerHTML = `<span class="drop${w ? ' filled' : ''}${st}" data-ex="${ex}" data-id="${id}">${chip}</span>`;
@@ -1026,7 +1119,7 @@ async function loadRec(){
 const EX_PAL = [['#ff7a45', '#fff3ec'], ['#3d8bfd', '#eef5ff'], ['#22b573', '#eafaf2'], ['#a066ff', '#f5efff'], ['#ff4f8b', '#fff0f5'], ['#e6a700', '#fff9e6'], ['#14a3b8', '#e9f8fa']];
 const exIdx = ex => Math.max(0, EXS.indexOf(ex));
 const exColor = ex => { const [c, s] = EX_PAL[exIdx(ex) % EX_PAL.length]; return `--exc:${c};--exs:${s}`; };
-const exIcon = ex => ex.type === 'rec' ? '🎤' : ex.audio || ex.sounds || ex.chipAudio ? '🎧' : ({drag: '🧲', mc: '👆', text: '✏️', wo: '🧩', info: '📖'})[ex.type] || '⭐';
+const exIcon = ex => ex.type === 'rec' ? '🎤' : isListen(ex) ? '🎧' : ({drag: '🧲', mc: '👆', text: '✏️', wo: '🧩', info: '📖'})[ex.type] || '⭐';
 function exAns(ex){
   if (ex.type === 'rec') return [S.rec ? 1 : 0, 1];
   let a = [];
@@ -1079,7 +1172,7 @@ function confetti(){
 /* ============ CHẾ ĐỘ CHƠI kiểu Duolingo (cô 11/12): 1 câu / màn hình → Check (khoá câu, đúng/sai ngay + âm thanh, KHÔNG lộ đáp án) → Continue;
    🔥 chuỗi đúng, avatar cổ vũ, màn kết thúc có sao → Submit. Chỉ chạy trước lần nộp 1; điểm lần 1 = câu trả lời đầu tiên (như cũ). ============ */
 // QUEST_ALL = false → chỉ tài khoản tester (cô thử trước) hoặc máy có localStorage ielts-quest = 1 (bộ test); cô duyệt xong → true
-const QUEST_ALL = false;
+const QUEST_ALL = true; // cô 12/12: mở cho học sinh
 const qTester = () => { try { const m = window.YumiAuth && YumiAuth.ready() && YumiAuth.me(); return !!(m && ['thedukeofgamers'].includes(String(m.user || '').toLowerCase())) || localStorage.getItem('ielts-quest') === '1'; } catch (e) { return false; } };
 const qOn = () => (QUEST_ALL || qTester()) && !!S.startedAt && !S.submitted && !$('#work').hidden;
 { let n = 0; const t = setInterval(() => { if (++n > 30) clearInterval(t); if (qOn() !== document.body.classList.contains('quest')) { qSync(); progress(); } }, 1000); } // đăng nhập xong muộn → bật chế độ chơi
@@ -1093,6 +1186,7 @@ function qSteps(){
     const parts = [...sec.querySelectorAll(ITEM_SEL)].filter(el => el.querySelector(Q_KEY_SEL));
     const mk = el => ({sec, el, ex, keys:[...new Set([...el.querySelectorAll(Q_KEY_SEL)].map(x => x.dataset.k))]});
     if (ex.type === 'rec') out.push({sec, el:sec, ex, keys:[], rec:true});
+    else if (isListen(ex) && QEX.includes(ex)) out.push(Object.assign(mk(sec), {listen:true})); // listening: cả bài 1 màn (cô 12/12)
     else if (parts.length && !ex.para) parts.forEach(el => out.push(mk(el)));
     else out.push(mk(sec));
   });
@@ -1106,7 +1200,7 @@ function qAnswered(k){
   if (t === 'wo'){ const {it} = itemOf(k); return !!it && (S.wo[k] || []).length === it.words.length; }
   return true;
 }
-const qStepDone = s => s.rec ? !!(S.ql && S.ql.__rec) : s.keys.every(qLocked);
+const qStepDone = s => s.rec ? !!(S.ql && S.ql.__rec) : s.listen ? s.keys.every(qLocked) && !!(S.qx && S.qx[s.ex.n] === 'v') : s.keys.every(qLocked);
 const qStepReady = s => s.rec ? !!S.rec : s.keys.every(qAnswered);
 let Q_AC = null;
 function qBeep(ok){
@@ -1118,22 +1212,25 @@ function qBeep(ok){
   } catch (e) {}
 }
 const Q_RIGHT = ['Awesome!', 'Great job!', 'You got it!', 'Nice one!', 'Perfect!', 'Brilliant!', 'Yes! Keep going!'];
-const Q_WRONG = ['Not quite – keep going!', 'Almost! You can fix it later.', 'No problem – next one!', 'Oops! You’ll get another try at the end.'];
+const Q_WRONG = ['Not quite – see the answer!', 'Almost! Look at the answer.', 'Oops! Check the right answer.', 'No problem – learn it and go on!'];
 const qPick = a => a[Math.floor(Math.random() * a.length)];
 function qSync(){
   const on = qOn(); document.body.classList.toggle('quest', on);
   let bar = $('#qbar'), top = $('#qtop');
   if (!on){ if (bar) bar.hidden = true; if (top) top.hidden = true; document.querySelectorAll('.q-cur,.q-hide,.q-ok,.q-bad').forEach(x => x.classList.remove('q-cur', 'q-hide', 'q-ok', 'q-bad')); return; }
   if (!bar){ bar = document.createElement('div'); bar.id = 'qbar'; document.body.appendChild(bar);
-    bar.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; if (b.id === 'qCheck') qCheck(); if (b.id === 'qNext') qNext(); if (b.id === 'qSubmit') qSubmit(); }); }
+    bar.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; if (b.id === 'qCheck') qCheck(); if (b.id === 'qNext') qNext(); if (b.id === 'qRedo') qRedo(); if (b.id === 'qSubmit') qSubmit(); }); }
   if (!top){ top = document.createElement('div'); top.id = 'qtop'; $('#exs').prepend(top);
     top.addEventListener('click', e => { if (e.target.closest('#qTips')) { const c = $('.card.intro'); if (c) { c.dataset.user = 1; c.classList.toggle('open'); if (c.classList.contains('open')) c.scrollIntoView({behavior:'smooth', block:'start'}); } }
       if (e.target.closest('#qSnd')) { localStorage.setItem('ielts-sound', localStorage.getItem('ielts-sound') === 'off' ? 'on' : 'off'); qSync(); } }); }
   bar.hidden = false; top.hidden = false;
+  if (!qSync.fb){ qSync.fb = 1; paintAll(); } // mở lại trang giữa chừng → vẽ ✅/❌, đáp án, 💡
   const steps = qSteps(); if (!steps.length) return;
   let i = Q_FB ? Q_FB.i : steps.findIndex(s => !qStepDone(s)); const end = i < 0;
   if (end) i = steps.length - 1;
   const cur = steps[i];
+  if (!Q_FB && !end && cur.listen && S.qx && S.qx[cur.ex.n] === 'w'){ // tải lại trang lúc chờ nghe lại
+    const n = cur.keys.filter(k => S.qok && S.qok[k]).length; Q_FB = {i, ok:false, n, t:cur.keys.length, redo:true, say:'Listen again and fix the ❌ answers.'}; }
   document.querySelectorAll('#exs section.card.ex').forEach(sec => sec.classList.toggle('q-cur', !end && sec === cur.sec));
   document.querySelectorAll('#exs .q-hide').forEach(x => x.classList.remove('q-hide'));
   if (!end && cur.el !== cur.sec) cur.sec.querySelectorAll(ITEM_SEL).forEach(el => { if (el !== cur.el && !el.contains(cur.el) && !cur.el.contains(el)) el.classList.add('q-hide'); });
@@ -1150,14 +1247,16 @@ function qSync(){
     const fb = Q_FB, many = fb.t > 1;
     bar.className = 'qbar ' + (fb.info ? 'info' : fb.ok ? 'right' : 'wrong');
     bar.innerHTML = `<div class="qb-in"><div class="qb-msg">${avHtml(AV, 'qav')}<div><b>${fb.info ? (cur.rec ? '🎤 Saved!' : '👍 OK!') : fb.ok ? '✅ ' + esc(fb.say) : '❌ ' + esc(fb.say)}</b>`
-      + `${many && !fb.info ? `<div class="qb-sub">${fb.n}/${fb.t} correct</div>` : ''}${fb.ok && (S.qs || 0) >= 3 ? `<div class="qb-sub">🔥 ${S.qs} in a row!</div>` : ''}</div></div>`
-      + `<button type="button" class="btn qb-btn" id="qNext">Continue →</button></div>`;
-    cur.el.classList.toggle('q-ok', !fb.info && fb.ok); cur.el.classList.toggle('q-bad', !fb.info && !fb.ok);
+      + `${many && !fb.info ? `<div class="qb-sub">${fb.n}/${fb.t} correct</div>` : ''}${fb.ok && (S.qs || 0) >= 3 ? `<div class="qb-sub">🔥 ${S.qs} in a row!</div>` : ''}`
+      + `${fb.tx ? '<div class="qb-sub">📜 Answers + transcript below 👇</div>' : ''}</div></div>`
+      + (fb.redo ? `<button type="button" class="btn qb-btn" id="qRedo">🎧 Try again</button></div>` : `<button type="button" class="btn qb-btn" id="qNext">Continue →</button></div>`);
+    if (!cur.listen){ cur.el.classList.toggle('q-ok', !fb.info && fb.ok); cur.el.classList.toggle('q-bad', !fb.info && !fb.ok); }
     return;
   }
   const ready = qStepReady(cur);
   bar.className = 'qbar';
-  bar.innerHTML = `<div class="qb-in"><div class="qb-msg qb-hint">${cur.rec ? (S.rec ? 'Recorded ✔ – tap Check.' : 'Record your answer, then tap Check.') : ready ? 'Ready? Tap Check.' : 'Answer, then tap Check.'}</div>`
+  const redo = cur.listen && S.qx && S.qx[cur.ex.n] === 'r';
+  bar.innerHTML = `<div class="qb-in"><div class="qb-msg qb-hint">${cur.rec ? (S.rec ? 'Recorded ✔ – tap Check.' : 'Record your answer, then tap Check.') : redo ? '🎧 Listen again. Fix the answers without ✅, then tap Check.' : cur.listen ? (ready ? 'Ready? Tap Check.' : '🎧 Listen and answer all the questions, then tap Check.') : ready ? 'Ready? Tap Check.' : 'Answer, then tap Check.'}</div>`
     + `<button type="button" class="btn qb-btn" id="qCheck"${ready ? '' : ' disabled'}>Check</button></div>`;
 }
 function qCheck(){
@@ -1166,17 +1265,33 @@ function qCheck(){
   S.ql = S.ql || {}; S.qok = S.qok || {};
   const intro = $('.card.intro'); if (intro && !intro.dataset.user) intro.classList.remove('open'); // Tips tự mở ở câu đầu → đóng khi bắt đầu Check
   if (s.rec || !s.keys.length){ S.ql.__rec = 1; save(); Q_FB = {i, info:true, ok:true, n:0, t:0}; qBeep(true); paintAll(); qSync(); return; }
-  const R = grade(); let n = 0;
-  s.keys.forEach(k => { const ok = !!(R.map[k] && R.map[k].ok); S.ql[k] = 1; S.qok[k] = ok; if (ok) n++; });
-  const ok = n === s.keys.length;
-  S.qs = ok ? (S.qs || 0) + 1 : 0; S.qbest = Math.max(S.qbest || 0, S.qs);
-  save(); Q_FB = {i, ok, n, t:s.keys.length, say:qPick(ok ? Q_RIGHT : Q_WRONG)}; qBeep(ok);
+  const R = grade(); let n = 0; S.qv = S.qv || {}; S.qa1 = S.qa1 || {}; S.qx = S.qx || {};
+  const t = s.keys.length, x = s.listen ? S.qx[s.ex.n] : null;
+  if (x === 'r'){ // listening lần 2: khoá, hiện đáp án + transcript (không tính chuỗi 🔥)
+    s.keys.forEach(k => { S.ql[k] = 1; S.qv[k] = 1; if (R.map[k] && R.map[k].ok) n++; });
+    S.qx[s.ex.n] = 'v'; save(); Q_FB = {i, ok:n === t, n, t, tx:true, say:n === t ? 'All fixed! Well done!' : 'Here are the answers.'}; qBeep(n === t);
+  } else {
+    s.keys.forEach(k => { const ok = !!(R.map[k] && R.map[k].ok); S.ql[k] = 1; S.qok[k] = ok; S.qa1[k] = R.map[k] ? R.map[k].ans : ''; if (ok) n++; });
+    const ok = n === t;
+    S.qs = ok ? (S.qs || 0) + 1 : 0; S.qbest = Math.max(S.qbest || 0, S.qs);
+    if (!s.listen || ok){ s.keys.forEach(k => { S.qv[k] = 1; }); if (s.listen) S.qx[s.ex.n] = 'v'; } // không phải listening → hiện đáp án ngay
+    else S.qx[s.ex.n] = 'w';
+    save(); Q_FB = {i, ok, n, t, tx:s.listen && ok, redo:s.listen && !ok, say:s.listen && !ok ? 'Listen again and fix the ❌ answers.' : qPick(ok ? Q_RIGHT : Q_WRONG)}; qBeep(ok);
+  }
   if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
   paintAll(); qSync();
+  if (Q_FB && Q_FB.redo){ const w = s.keys.find(k => !S.qok[k]), el = w && elOfKey(w); if (el) setTimeout(() => el.scrollIntoView({behavior:'smooth', block:'center'}), 60); } // câu ❌ đầu tiên
+}
+function qRedo(){ // listening sai → mở lại câu sai (kéo thả: trả chip về khay), nghe lại rồi Check lần 2
+  if (!Q_FB) return; const steps = qSteps(), s = steps[Q_FB.i]; if (!s || !s.listen) return;
+  S.qr = S.qr || {}; S.qx[s.ex.n] = 'r';
+  s.keys.filter(k => !S.qok[k]).forEach(k => { delete S.ql[k]; S.qr[k] = 1; if (s.ex.type === 'drag'){ const [n, id] = k.split('-'); delete (S.d[n] || {})[id]; } });
+  Q_FB = null; save(); paintAll(); qSync(); progress();
+  const w = s.keys.find(k => !S.ql[k]), el = w && elOfKey(w); if (el) setTimeout(() => el.scrollIntoView({behavior:'smooth', block:'center'}), 60);
 }
 function qNext(){
   if (!Q_FB) return; const steps = qSteps(), prev = steps[Q_FB.i]; Q_FB = null;
-  if (prev) prev.el.classList.remove('q-ok', 'q-bad');
+  if (prev) prev.el.classList.remove('q-ok', 'q-bad'); txStop();
   const ni = steps.findIndex(s => !qStepDone(s)), nx = steps[ni];
   if (prev && (!nx || nx.sec !== prev.sec)){ confetti(); cheer(`🎉 Ex ${prev.ex.label || prev.ex.n} done!`); }
   qSync(); progress();
@@ -1191,7 +1306,7 @@ function qEnd(steps){
   card.innerHTML = `<div class="qe-av">${avHtml(AV, 'qav big')}</div><h2>${stars === 3 ? 'Amazing!' : stars === 2 ? 'Well done!' : 'Good effort!'}</h2>`
     + `<div class="qe-stars">${'⭐'.repeat(stars)}<span class="dim">${'⭐'.repeat(3 - stars)}</span></div>`
     + `<div class="qe-st"><div><b>${ok}/${keys.length}</b><span>correct</span></div><div><b>🔥 ${S.qbest || 0}</b><span>best streak</span></div></div>`
-    + `<p class="muted">${ok < keys.length ? 'Submit now. Then you can fix the wrong answers (try 2).' : 'All correct! Submit your homework.'}</p>`;
+    + `<p class="muted">${ok < keys.length ? 'Submit your homework now.' : 'All correct! Submit your homework.'}</p>`;
   bar.className = 'qbar right';
   bar.innerHTML = `<div class="qb-in"><div class="qb-msg">${avHtml(AV, 'qav')}<b>🏁 All done!</b></div><button type="button" class="btn qb-btn" id="qSubmit">Submit ✔</button></div>`;
   card.scrollIntoView({behavior:'smooth', block:'center'});
@@ -1201,9 +1316,10 @@ document.addEventListener('keydown', e => {
   if (e.key !== 'Enter' || e.isComposing || !document.body.classList.contains('quest')) return;
   if (e.target.matches && e.target.matches('input.txt')){
     const cur = document.querySelector('.q-cur'), nxt = cur && [...cur.querySelectorAll('input.txt')].filter(x => !x.disabled && x.offsetParent !== null);
+    if (cur && cur.id && isListen(NEXT[cur.id.slice(2)] || {}) && !$('#qNext') && !$('#qRedo')) return; // listening: Enter chỉ chuyển ô, không tự Check
     if (nxt && nxt.indexOf(e.target) < nxt.length - 1) return; // còn ô sau trong câu này → để handler cũ chuyển ô
     setTimeout(() => { const b = $('#qCheck:not([disabled])') || $('#qNext'); if (b) b.click(); }, 0);
-  } else if (!e.target.closest || !e.target.closest('input,textarea,button')){ const b = $('#qNext') || $('#qCheck:not([disabled])'); if (b){ e.preventDefault(); b.click(); } }
+  } else if (!e.target.closest || !e.target.closest('input,textarea,button')){ const b = $('#qNext') || $('#qRedo') || $('#qCheck:not([disabled])'); if (b){ e.preventDefault(); b.click(); } }
 });
 
 /* ============ TIẾN ĐỘ ============ */
@@ -1301,7 +1417,15 @@ function paintFb(id, arr, fn = fbHtml){
   el.innerHTML = html;
 }
 const isWO = k => (NEXT[k.split('-')[0]] || {}).type === 'wo';
-function paintAll(){ DRAG.forEach(renderDrag); renderMC(); paintInputs(); woKeys().forEach(renderWO); renderRec(); }
+function paintAll(){ DRAG.forEach(renderDrag); renderMC(); paintInputs(); woKeys().forEach(renderWO); renderRec(); if (!S.submitted && S.ql) qFbAll(); txSync(); }
+// chế độ chơi: ô nhận xét dưới câu – đã hiện đáp án → "→ đáp án"; đang nghe lại sửa → 1 dòng 💡
+function qFb(k, M){
+  const i = (M || grade().map)[k]; if (!i) return;
+  if (qShow(k) && S.ql && S.ql[k]) paintFb(i.fb, [i]);
+  else if (S.qr && S.qr[k] && !(S.ql && S.ql[k])) paintFb(i.fb, [i], x => { const t = tipLine(x.hint); return t ? `<span class="tip">${t}</span>` : ''; });
+  else paintFb(i.fb, []);
+}
+function qFbAll(){ const M = grade().map; Object.keys(M).forEach(k => { if (!isWO(k)) qFb(k, M); }); }
 function showFix(){
   Object.keys(S.r1.ok).forEach(k => { if (!isWO(k)) paintFb('fb-' + k, [{key:k, ok:S.r1.ok[k]}], fixFbHtml); });
   paintAll();
@@ -1318,7 +1442,7 @@ function showFinal(){
   $('#submitBtn').hidden = true;
   renderWho(); renderSummary(); progress();
 }
-function render(){ if (S.done) showFinal(); else if (fixing()) showFix(); }
+function render(){ if (S.done) showFinal(); else if (fixing()) showFix(); txSync(); }
 // Meme cảm xúc của cô sau lần nộp 1: ../img/meme/<mức>-<số>.gif (chung bộ với B2 First). MEMES = số ảnh mỗi mức.
 // Chọn ngẫu nhiên, ưu tiên ảnh em chưa gặp ở bài khác; giữ cố định khi mở lại trang.
 const MEMES = {wow:7, good:8, ok:8, oops:6};
@@ -1447,8 +1571,18 @@ $('#submitBtn').addEventListener('click', () => {
   sel = null;
   document.querySelectorAll('audio').forEach(x => x.pause());
   S.submitted = true; S.submittedAt = new Date().toISOString(); S.sid = makeSid();
-  S.r1 = snap(grade());
-  if (!S.r1.items.some(i => i.ok === false)) S.done = true; // đúng hết thì không cần lần 2
+  const quest = !!(S.qok && Object.keys(S.qok).length);
+  if (quest){ // chế độ chơi (cô 12/12): lần 1 = câu trả lời đầu tiên; lần 2 = bài cuối (đã nghe lại sửa listening) – gửi luôn, hiện đáp án
+    const R1 = grade();
+    R1.items.forEach(i => { if (i.key in S.qok) i.ok = S.qok[i.key]; if (S.qa1 && i.key in S.qa1) i.ans = S.qa1[i.key]; });
+    R1.score = R1.items.filter(i => i.ok).length;
+    R1.sections = R1.sections.map(sc => { const its = R1.items.filter(i => i.sec === sc.id); return Object.assign({}, sc, {score:its.filter(i => i.ok).length, total:its.length}); });
+    S.r1 = snap(R1); S.done = true;
+    if (S.r1.items.some(i => i.ok === false)){ S.retryAt = S.submittedAt; S.submittedAt2 = S.submittedAt; }
+  } else {
+    S.r1 = snap(grade());
+    if (!S.r1.items.some(i => i.ok === false)) S.done = true; // đúng hết thì không cần lần 2
+  }
   save();
   render();
   window.scrollTo({top:0, behavior:'smooth'});
