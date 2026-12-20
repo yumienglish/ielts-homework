@@ -455,6 +455,8 @@ const NOT_DONE = 'Not done yet.';
 const T = (id, text, gaps) => ({id, text, gaps});
 const G = (ans, hint, o) => Object.assign({ans, hint}, o || {});
 const OKW = ['OK', 'okay', 'correct'];
+// cô 20/12 (Q34): câu đã đúng → nhận OK và cả khi HS gõ lại đúng động từ in đậm
+const OKV = (...v) => [...OKW, ...v];
 const RULE = '<b>Present continuous</b> (am/is/are + V-ing) = đang xảy ra lúc nói / dạo này, tạm thời. <b>Present simple</b> = thói quen, sự thật, lúc nào cũng thế. <b>always + V-ing</b> = (phàn nàn) cứ hay làm gì quá nhiều.';
 const INTRO = `<h2>📌 I do or I am doing?</h2>
 <div class="cmp">
@@ -475,14 +477,14 @@ const EXS = [
     items:[
       T('3', 'Ben **tries** to find a job, but he hasn’t had any luck yet. [[3]]', {3:G(['is trying', 'Ben is trying'], 'Dạo này đang cố tìm việc (chưa xong) → present continuous.')}),
       T('4', 'Martina **is phoning** her mother every day. [[4]]', {4:G(['phones', 'Martina phones'], '“every day” = thói quen → present simple.')}),
-      T('5', 'The moon **goes** round the earth in about 27 days. [[5]]', {5:G(OKW, 'Sự thật khoa học → present simple, câu đúng.')}),
+      T('5', 'The moon **goes** round the earth in about 27 days. [[5]]', {5:G(OKV('goes', 'The moon goes'), 'Sự thật khoa học → present simple, câu đúng.')}),
       T('6', 'Can you hear those people? What **do they talk** about? [[6]]', {6:G(['are they talking', 'What are they talking about'], 'Đang nói ngay lúc này (Can you hear…?) → present continuous.')}),
-      T('7', 'What **do you do** in your spare time? [[7]]', {7:G(OKW, 'Hỏi thói quen lúc rảnh → present simple, câu đúng.')}),
-      T('8', 'Sarah is a vegetarian. She **doesn’t eat** meat. [[8]]', {8:G(OKW, 'Sự thật về Sarah (lúc nào cũng thế) → present simple, câu đúng.')}),
+      T('7', 'What **do you do** in your spare time? [[7]]', {7:G(OKV('do you do', 'What do you do'), 'Hỏi thói quen lúc rảnh → present simple, câu đúng.')}),
+      T('8', 'Sarah is a vegetarian. She **doesn’t eat** meat. [[8]]', {8:G(OKV('doesn’t eat', 'She doesn’t eat'), 'Sự thật về Sarah (lúc nào cũng thế) → present simple, câu đúng.')}),
       T('9', 'I must go now. **It gets** late. [[9]]', {9:G(['It is getting', 'is getting'], 'Trời đang muộn dần ngay lúc này → present continuous.')}),
       T('10', '‘Come on! It’s time to leave.’ ‘OK, **I come**.’ [[10]]', {10:G(['I am coming', 'am coming'], 'Đang đến ngay đây → I’m coming (không nói I come).')}),
       T('11', 'Paul is never late. **He’s always starting** work on time. [[11]]', {11:G(['He always starts', 'always starts'], 'Thói quen bình thường (không phải phàn nàn) → He always starts.')}),
-      T('12', 'They don’t get on well. **They’re always arguing**. [[12]]', {12:G(OKW, 'always + V-ing = phàn nàn họ cãi nhau quá nhiều → câu đúng.')}),
+      T('12', 'They don’t get on well. **They’re always arguing**. [[12]]', {12:G(OKV('They’re always arguing', 'are always arguing'), 'always + V-ing = phàn nàn họ cãi nhau quá nhiều → câu đúng.')}),
     ], hint:RULE},
   {n:2, type:'text', short:'a or b?', w:'m',
     title:'Put the verb into the correct form, <b>present continuous</b> or <b>present simple</b>.',
