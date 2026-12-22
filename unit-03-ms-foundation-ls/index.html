@@ -1275,7 +1275,7 @@ function qRedo(){ // listening sai → mở lại câu sai (kéo thả: trả ch
 }
 function qNext(){
   if (!Q_FB) return; const steps = qSteps(), prev = steps[Q_FB.i]; Q_FB = null;
-  if (prev) prev.el.classList.remove('q-ok', 'q-bad'); txStop();
+  if (prev) prev.el.classList.remove('q-ok', 'q-bad'); document.querySelectorAll('audio').forEach(x => x.pause()); try { if (typeof cSnd !== 'undefined' && cSnd) cSnd.pause(); } catch (e) {} // Continue → dừng bài nghe (Linh 22/12) txStop();
   const ni = steps.findIndex(s => !qStepDone(s)), nx = steps[ni];
   if (prev && (!nx || nx.sec !== prev.sec)){ confetti(); cheer(`🎉 Ex ${prev.ex.label || prev.ex.n} done!`); }
   qSync(); progress();
