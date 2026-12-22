@@ -6,13 +6,11 @@ const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbxba-wFIFezd3XonNNlR
 
 const MAX_BYTES = 20 * 1024 * 1024; // 20MB / file
 const PER_COL = 8;                  // số bài hiện sẵn trong mỗi pack, còn lại bấm "Xem thêm"
-// Bảng màu dùng chung cho pack và bài đăng: [mã màu, tên]
+// Bảng màu gọn (10 màu pastel hài hòa; bài cũ dùng màu khác vẫn giữ nguyên)
 const PALETTE = [
-  ['#ffd6cc', 'Đào'], ['#ffab91', 'Cam đào'], ['#ff8a80', 'Đỏ san hô'], ['#ffcc80', 'Cam'],
-  ['#ffe9a8', 'Vàng kem'], ['#fff176', 'Vàng chanh'], ['#d7f5c4', 'Xanh non'], ['#a5d6a7', 'Xanh lá'],
-  ['#c8f0e2', 'Mint'], ['#80deea', 'Xanh ngọc'], ['#b3e5fc', 'Xanh trời'], ['#90caf9', 'Xanh dương'],
-  ['#d9e4ff', 'Lam nhạt'], ['#b39ddb', 'Tím oải hương'], ['#f3d6ff', 'Tím nhạt'], ['#ce93d8', 'Tím'],
-  ['#ffd1e1', 'Hồng phấn'], ['#f48fb1', 'Hồng đậm'], ['#e8e0d4', 'Be'], ['#cfd8dc', 'Xám xanh'],
+  ['#ffd6cc', 'Đào'], ['#ffcc80', 'Cam'], ['#ffe9a8', 'Vàng kem'], ['#d7f5c4', 'Xanh non'],
+  ['#c8f0e2', 'Mint'], ['#b3e5fc', 'Xanh trời'], ['#d9e4ff', 'Lam nhạt'], ['#f3d6ff', 'Tím nhạt'],
+  ['#ffd1e1', 'Hồng phấn'], ['#e8e0d4', 'Be'],
 ];
 const COLORS = PALETTE.map(c => c[0]);
 const EMOJIS = ['📦', '📚', '🎧', '🗣️', '✏️', '📝', '🧠', '🌟', '🎯', '🧩', '📖', '🏆', '🍑', '🌱', '🎒', '🗂️'];
@@ -32,6 +30,7 @@ const S = {
   full: store.get('full', false), // true = mở hết các bài
   open: new Set(), shut: new Set(), more: new Set(),
   lastSync: 0,
+  pen: null, // bút tô đang bật { id: ghi chú, c: 'vàng' | 'hồng' | 'xanh' | '' (bỏ màu) }
 };
 
 const $ = (s, r) => (r || document).querySelector(s);
@@ -241,6 +240,89 @@ function fmtSize(b) {
 function linkify(escaped) {
   return escaped.replace(/https?:\/\/[^\s<]+/g, u => '<a href="' + u + '" target="_blank" rel="noopener">' + u + '</a>');
 }
+
+/* ───── Bút highlight trên ghi chú: chữ tô lưu trong desc dạng [vàng]…[/vàng] (cô 14/12, 3 màu) ───── */
+const HL = [['vàng', '#ffe14d', 'Tô vàng'], ['hồng', '#ff9fd0', 'Tô hồng'], ['xanh', '#93e59b', 'Tô xanh lá']];
+const HL_C = Object.fromEntries(HL.map(h => [h[0], h[1]]));
+const HL_RE = /\[(vàng|hồng|xanh)\]([\s\S]*?)\[\/\1\]/g;
+function hlParse(desc) { // → { text: chữ không mã màu, runs: [{ s, e, c }] }
+  const src = String(desc || '');
+  let text = '', last = 0;
+  const runs = [];
+  src.replace(HL_RE, (m, c, inner, off) => {
+    text += src.slice(last, off);
+    runs.push({ s: text.length, e: text.length + inner.length, c: c });
+    text += inner; last = off + m.length;
+    return m;
+  });
+  return { text: text + src.slice(last), runs: runs };
+}
+function hlBuild(text, runs) {
+  let out = '', pos = 0;
+  runs.forEach(r => { out += text.slice(pos, r.s) + '[' + r.c + ']' + text.slice(r.s, r.e) + '[/' + r.c + ']'; pos = r.e; });
+  return out + text.slice(pos);
+}
+function hlApply(runs, s, e, c) { // tô [s, e) màu c; c = '' → bỏ màu đoạn đó
+  const out = [];
+  runs.forEach(r => {
+    if (r.e <= s || r.s >= e) { out.push(r); return; }
+    if (r.s < s) out.push({ s: r.s, e: s, c: r.c });
+    if (r.e > e) out.push({ s: e, e: r.e, c: r.c });
+  });
+  if (c) out.push({ s: s, e: e, c: c });
+  out.sort((a, b) => a.s - b.s);
+  return out.filter(r => r.e > r.s).reduce((m, r) => { // gộp 2 đoạn liền nhau cùng màu
+    const p = m[m.length - 1];
+    if (p && p.c === r.c && p.e === r.s) p.e = r.e; else m.push(Object.assign({}, r));
+    return m;
+  }, []);
+}
+const plainDesc = desc => hlParse(desc).text;
+function descHTML(desc) {
+  const h = hlParse(desc);
+  let html = '', pos = 0;
+  h.runs.forEach((r, i) => {
+    html += linkify(esc(h.text.slice(pos, r.s))) +
+      '<mark class="hl" data-hl="' + i + '" style="--hl:' + HL_C[r.c] + '">' + linkify(esc(h.text.slice(r.s, r.e))) + '</mark>';
+    pos = r.e;
+  });
+  return tickHTML(html + linkify(esc(h.text.slice(pos))));
+}
+/* ───── Ô đánh dấu việc (cô 22/12): ☐ / ☑ trong ghi chú = ô bấm được; bấm ☐ → ☑ + " · ✔ dd/mm hh:mm Người" ở cuối dòng;
+   dòng tiêu đề buổi (có ━━) hiện tổng ✔ x/y của các ô bên dưới tới tiêu đề kế. ───── */
+const TICK_DONE_RE = / · ✔ \d\d\/\d\d \d\d:\d\d(?: [^\n]*?)?(?=(?:\[\/(?:vàng|hồng|xanh)\])*$)/;
+function tickHTML(html) {
+  const lines = html.split('\n');
+  lines.forEach((ln, i) => {
+    if (!ln.includes('━━')) return;
+    let d = 0, n = 0;
+    for (let j = i + 1; j < lines.length && !lines[j].includes('━━'); j++) { d += (lines[j].match(/☑/g) || []).length; n += (lines[j].match(/[☐☑]/g) || []).length; }
+    if (n) lines[i] = ln + ' <span class="tickn' + (d === n ? ' all' : '') + '">✔ ' + d + '/' + n + '</span>';
+  });
+  let k = 0;
+  return lines.join('\n')
+    .replace(/ · ✔ (\d\d\/\d\d \d\d:\d\d)((?: [^\n<]*)?)/g, (m, at, who) => ' <span class="tickat">✔ ' + at + (who ? ' ·' + who : '') + '</span>')
+    .replace(/[☐☑]/g, c => '<button type="button" class="tick' + (c === '☑' ? ' on' : '') + '" data-act="tick" data-k="' + (k++) + '" title="' + (c === '☑' ? 'Bấm để bỏ đánh dấu' : 'Bấm khi làm xong') + '">' + (c === '☑' ? '✔' : '') + '</button>');
+}
+function tickToggle(card, k) {
+  const it = S.items.find(i => i.id === card.dataset.id);
+  if (!it) return;
+  const src = String(it.desc || '');
+  let i = -1;
+  for (let n = 0, p = 0; p < src.length; p++) if (src[p] === '☐' || src[p] === '☑') { if (n++ === +k) { i = p; break; } }
+  if (i < 0) return;
+  let e = src.indexOf('\n', i); if (e < 0) e = src.length;
+  let line = src.slice(i + 1, e);
+  if (src[i] === '☐') {
+    const at = new Date().toLocaleString('en-GB', { timeZone: 'Asia/Ho_Chi_Minh', day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit', hour12: false }).replace(',', '');
+    line = line.replace(TICK_DONE_RE, '').replace(/\s+$/, '') + ' · ✔ ' + at + (S.who ? ' ' + S.who : '');
+    it.desc = src.slice(0, i) + '☑' + line + src.slice(e);
+  } else {
+    it.desc = src.slice(0, i) + '☐' + line.replace(TICK_DONE_RE, '').replace(/\s+$/, '') + src.slice(e);
+  }
+  render();
+  penSave(it.id);
+}
 const MONTHS = ['JANUARY', 'FEBRUARY', 'MARCH', 'APRIL', 'MAY', 'JUNE', 'JULY', 'AUGUST', 'SEPTEMBER', 'OCTOBER', 'NOVEMBER', 'DECEMBER'];
 // {MONTH} trong tiêu đề → tên tháng hiện tại (vd "Task {MONTH}" → "Task NOVEMBER")
 const fillTitle = s => String(s || '').replace(/\{MONTH\}/gi, MONTHS[new Date().getMonth()]);
@@ -251,7 +333,7 @@ function titleOf(it) {
     return w.length ? 'Lịch dạy tuần ' + ddmm(w[0].date) + ' – ' + ddmm(w[w.length - 1].date) : fillTitle(it.title);
   }
   if (it.title) return fillTitle(it.title);
-  if (it.type === 'note') return (String(it.desc || '').split('\n')[0] || 'Ghi chú').slice(0, 80);
+  if (it.type === 'note') return (plainDesc(it.desc).split('\n')[0] || 'Ghi chú').slice(0, 80);
   return 'Không tên';
 }
 
@@ -322,7 +404,7 @@ function match(it, tokens, pack) {
   if (S.by && it.by !== S.by) return false;
   if (!tokens.length) return true;
   const tagN = splitTags(it.tags).map(norm);
-  const body = it.type === 'schedule' ? weekOf(it).map(d => d.list.map(x => x.cls).join(' ')).join(' ') : it.desc;
+  const body = it.type === 'schedule' ? weekOf(it).map(d => d.list.map(x => x.cls).join(' ')).join(' ') : plainDesc(it.desc);
   const cmts = commentsOf(it.id).map(c => c.by + ' ' + c.text).join(' ');
   const hay = norm([titleOf(it), it.tags, body, pack.name, it.by, k.label, it.url, cmts].join(' '));
   return tokens.every(t => t[0] === '#' ? (t.length === 1 || tagN.some(g => g.startsWith(t.slice(1)))) : hay.includes(t));
@@ -344,6 +426,15 @@ function setOpen(id, v) {
   else { if (v) S.open.add(id); else S.open.delete(id); }
 }
 
+// hàng bút trên thẻ ghi chú: bấm bút rồi bôi đen chữ (hoặc bôi đen trước rồi bấm bút); 🧽 = bỏ màu
+function pensHTML(it) {
+  const on = S.pen && S.pen.id === it.id ? S.pen.c : null;
+  return '<span class="pens" title="Bút tô: chọn màu rồi bôi đen chữ trong ghi chú">' +
+    HL.map(h => '<button type="button" class="pen' + (on === h[0] ? ' on' : '') + '" data-act="pen" data-c="' + h[0] + '" style="--hl:' + h[1] + '" title="' + h[2] + '" aria-label="' + h[2] + '"></button>').join('') +
+    '<button type="button" class="pen x' + (on === '' ? ' on' : '') + '" data-act="pen" data-c="" title="Bỏ màu: bôi đen hoặc bấm vào chỗ đã tô" aria-label="Bỏ màu">🧽</button>' +
+  '</span>';
+}
+
 function cardHTML(it, tokens) {
   const k = kindOf(it);
   const href = openUrl(it);
@@ -362,7 +453,7 @@ function cardHTML(it, tokens) {
   const nLike = (it.likes || []).length, nCmt = commentsOf(it.id).length;
   const badges = (nLike ? '<span class="bdg">❤️' + nLike + '</span>' : '') + (nCmt ? '<span class="bdg">💬' + nCmt + '</span>' : '');
   const sc = sched ? schedOf(it) : null;
-  return '<article class="card' + (isOpen(it, tokens) ? ' open' : '') + (it.pinned ? ' pinned' : '') + (color ? ' colored' : '') + (sched ? ' schedule' : '') + (it.packId === '' ? ' note' : '') + (isTmp(it.id) ? ' pending' : '') + '" data-id="' + esc(it.id) + '"' + color + '>' +
+  return '<article class="card' + (isOpen(it, tokens) ? ' open' : '') + (it.pinned ? ' pinned' : '') + (color ? ' colored' : '') + (sched ? ' schedule' : '') + (it.packId === '' ? ' note' : '') + (isTmp(it.id) ? ' pending' : '') + (S.pen && S.pen.id === it.id ? ' penning' : '') + '" data-id="' + esc(it.id) + '"' + color + '>' +
     '<div class="row" data-act="toggle" title="Bấm để xem thêm / thu gọn">' +
       '<span class="ico">' + k.icon + '</span>' + ttl + badges +
       '<span class="sub">' + (sched ? 'tự động' : esc(it.by) + ' · ' + fmtShort(it.createdAt)) + '</span>' +
@@ -370,13 +461,14 @@ function cardHTML(it, tokens) {
     '</div>' +
     '<div class="body">' +
       (thumb ? '<a class="thumb" href="' + esc(href || thumb) + '" target="_blank" rel="noopener"><img loading="lazy" alt="" src="' + esc(thumb) + '"></a>' : '') +
-      (sched ? scheduleHTML(it) : it.desc ? '<p class="desc">' + linkify(esc(it.desc)) + '</p>' : '') +
+      (sched ? scheduleHTML(it) : it.desc ? '<p class="desc">' + descHTML(it.desc) + '</p>' : '') +
       (tags.length ? '<div class="tags">' + tags.map(t => '<button type="button" class="tag" data-act="tag" data-tag="' + esc(t) + '">#' + esc(t) + '</button>').join('') + '</div>' : '') +
       '<div class="acts">' +
         (sched
-          ? '<span title="Lấy từ web Quản lý lớp học, tự cập nhật 2 ngày/lần">Tự cập nhật' + (sc && sc.syncedAt ? ' · ' + fmtDT(sc.syncedAt) : '') + '</span><span class="sp"></span>' +
+          ? '<span title="Lấy từ web Quản lý lớp học, tự cập nhật 6 tiếng/lần">Tự cập nhật' + (sc && sc.syncedAt ? ' · ' + fmtDT(sc.syncedAt) : '') + '</span><span class="sp"></span>' +
             '<button type="button" data-act="sync" title="Lấy lịch mới nhất ngay">🔄 Đồng bộ</button>'
           : '<span>' + k.label + (it.size ? ' · ' + fmtSize(it.size) : '') + ' · ' + fmtDate(it.createdAt) + '</span><span class="sp"></span>' +
+            (it.packId === '' && it.desc ? pensHTML(it) : '') +
             (it.type === 'file' && it.fileId ? '<a href="https://drive.google.com/uc?export=download&amp;id=' + encodeURIComponent(it.fileId) + '" title="Tải về">⬇️ Tải</a>' : '') +
             '<button type="button" data-act="edit" title="Sửa / chuyển pack / xóa">✏️ Sửa</button>') +
       '</div>' +
@@ -486,7 +578,7 @@ document.addEventListener('click', e => {
   if (!a || !$('#wall').contains(a)) return;
   const card = a.closest('.card');
   const col = a.closest('.col');
-  if (card && isTmp(card.dataset.id) && /^(edit|like|sendCmt|delCmt)$/.test(a.dataset.act)) { toast('Bài đang được lưu, chờ 1–2 giây nhé ⏳'); return; }
+  if (card && isTmp(card.dataset.id) && /^(edit|like|sendCmt|delCmt|pen|tick)$/.test(a.dataset.act)) { toast('Bài đang được lưu, chờ 1–2 giây nhé ⏳'); return; }
   switch (a.dataset.act) {
     case 'toggle': {
       if (t.closest('a')) return; // bấm tiêu đề = mở file
@@ -500,6 +592,8 @@ document.addEventListener('click', e => {
       window.scrollTo({ top: 0, behavior: 'smooth' });
       break;
     case 'edit': openEdit(card.dataset.id); break;
+    case 'pen': penClick(card, a.dataset.c); break;
+    case 'tick': tickToggle(card, a.dataset.k); break;
     case 'addTo': openAdd(col.dataset.pack); break;
     case 'editPack': openPack(col.dataset.pack); break;
     case 'newPack': openPack(null); break;
@@ -531,9 +625,77 @@ document.addEventListener('click', e => {
 });
 
 /* ───── Nhấn đôi vào bài → mở hộp sửa; nhấn đôi vào đầu pack → sửa pack ───── */
+/* ───── Bút tô trên ghi chú ───── */
+// vị trí (node, offset) trong .desc → số ký tự tính trên chữ không mã màu
+function hlOffset(d, node, off) {
+  const r = document.createRange();
+  r.selectNodeContents(d); r.setEnd(node, off);
+  return r.toString().length;
+}
+function hlSel(card) { // đoạn đang bôi đen trong nội dung ghi chú của thẻ → { s, e } hoặc null
+  const d = card && card.querySelector('.desc');
+  const sel = window.getSelection();
+  if (!d || !sel || !sel.rangeCount || sel.isCollapsed) return null;
+  const r = sel.getRangeAt(0);
+  if (!r.intersectsNode(d)) return null;
+  const text = d.textContent;
+  let s = d.contains(r.startContainer) ? hlOffset(d, r.startContainer, r.startOffset) : 0;
+  let e = d.contains(r.endContainer) ? hlOffset(d, r.endContainer, r.endOffset) : text.length;
+  while (s < e && /\s/.test(text[s])) s++;
+  while (e > s && /\s/.test(text[e - 1])) e--;
+  return e > s ? { s: s, e: e } : null;
+}
+function penApply(it, s, e, c) {
+  const h = hlParse(it.desc);
+  it.desc = hlBuild(h.text, hlApply(h.runs, s, e, c));
+  try { window.getSelection().removeAllRanges(); } catch (_) {}
+  render();
+  penSave(it.id);
+}
+// tô liền tay nhiều chỗ → gom lại, 1,2 giây sau mới gửi 1 lần (giữ refresh() không ghi đè trong lúc chờ)
+const penTimers = {};
+function penSend(id) {
+  clearTimeout(penTimers[id]); delete penTimers[id]; pendingN--;
+  const it = S.items.find(i => i.id === id);
+  if (it) mutate('updateItem', { id: id, desc: it.desc }).catch(() => {});
+}
+function penSave(id) {
+  if (id in penTimers) clearTimeout(penTimers[id]); else pendingN++;
+  penTimers[id] = setTimeout(() => penSend(id), 1200);
+}
+document.addEventListener('visibilitychange', () => { if (document.hidden) Object.keys(penTimers).forEach(penSend); });
+window.addEventListener('pagehide', () => Object.keys(penTimers).forEach(penSend));
+function penClick(card, c) {
+  const it = S.items.find(i => i.id === card.dataset.id);
+  if (!it) return;
+  const sel = hlSel(card);
+  if (sel) { penApply(it, sel.s, sel.e, c); return; } // bôi đen trước rồi bấm bút → tô luôn
+  S.pen = S.pen && S.pen.id === it.id && S.pen.c === c ? null : { id: it.id, c: c };
+  render();
+  if (S.pen) toast(c ? '🖍️ Bút ' + c + ': bôi đen chữ để tô · bấm lại bút (hoặc Esc) để tắt' : '🧽 Bôi đen hoặc bấm vào chỗ đã tô để bỏ màu · bấm lại 🧽 để tắt');
+}
+// bấm bút không làm mất vùng đang bôi đen
+$('#wall').addEventListener('mousedown', e => { if (e.target.closest('.pen')) e.preventDefault(); });
+$('#wall').addEventListener('mouseup', e => {
+  if (!S.pen) return;
+  const card = e.target.closest('.card');
+  if (!card || card.dataset.id !== S.pen.id) return;
+  const pen = S.pen;
+  setTimeout(() => { // chờ trình duyệt chốt vùng bôi đen
+    const it = S.items.find(i => i.id === pen.id);
+    if (!it || isTmp(it.id)) return;
+    const sel = hlSel(card);
+    if (sel) { penApply(it, sel.s, sel.e, pen.c); return; }
+    const mk = e.target.closest('mark.hl');
+    if (pen.c === '' && mk) { const r = hlParse(it.desc).runs[+mk.dataset.hl]; if (r) penApply(it, r.s, r.e, ''); }
+  }, 0);
+});
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && S.pen) { S.pen = null; render(); } });
+
 $('#wall').addEventListener('dblclick', e => {
   const t = e.target;
   if (t.closest('a, button, textarea, input, .social')) return; // tiêu đề là link, nút, ô bình luận → giữ nguyên
+  if (S.pen && t.closest('.desc')) return; // đang cầm bút: nhấn đôi = bôi đen 1 từ để tô, không mở hộp sửa
   try { window.getSelection().removeAllRanges(); } catch (_) {}
   const head = t.closest('.col-h');
   if (head) { openPack(head.closest('.col').dataset.pack); return; }
@@ -948,6 +1110,11 @@ function toast(msg, bad) {
 /* ───────────────────────── Khởi động ───────────────────────── */
 (function init() {
   store.del('code'); // mã truy cập cũ, không còn dùng
+  // Hỗ trợ mở từ Mia's Classroom kèm ?q=PET01 để lọc ngay tài liệu của lớp
+  try {
+    const qParam = new URLSearchParams(location.search).get('q');
+    if (qParam) { S.q = qParam.trim(); $('#q').value = S.q; }
+  } catch (_) {}
   if (S.who) store.set('who', S.who);
   if (S.who) {
     const c = store.get('cache', null);

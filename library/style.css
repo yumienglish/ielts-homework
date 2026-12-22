@@ -60,6 +60,11 @@ textarea{resize:vertical}
 .filters{display:flex;flex-wrap:wrap;gap:6px 16px;padding:10px 16px 0}
 .chips{display:flex;gap:6px;flex-wrap:wrap}
 .chips.jump{flex:1 1 100%;min-width:0;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:thin;padding-bottom:2px}
+@media (max-width:600px){
+  .filters{gap:5px;padding:8px 12px 0}
+  .chips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;max-width:100%}
+  .chips::-webkit-scrollbar{display:none}
+}
 .chip{background:#fff;border:1.5px solid var(--line);border-radius:999px;padding:3px 11px;font-size:13.5px;font-weight:700;white-space:nowrap}
 .chip.on{background:var(--mint);border-color:var(--mint-d)}
 .chip.pk{border-color:transparent;background:var(--c)}
@@ -274,3 +279,19 @@ mark{background:#fff0a8;border-radius:3px;padding:0 1px}
   .board{padding:10px 12px 90px}
   .fab{right:12px;bottom:12px}
 }
+/* Bút tô (highlight) trên ghi chú: [vàng]…[/vàng] */
+.desc mark.hl{background:var(--hl);color:inherit;border-radius:3px;padding:0 2px;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+.pens{display:inline-flex;align-items:center;gap:4px;margin-right:4px}
+.card .acts .pens button.pen{width:20px;height:20px;padding:0;border-radius:50%;background:var(--hl);border:2px solid rgba(0,0,0,.18);cursor:pointer;transition:transform .12s}
+.card .acts .pens button.pen:hover{transform:scale(1.15)}
+.card .acts .pens button.pen.on{outline:2px solid var(--ink);outline-offset:1px;transform:scale(1.2)}
+.card .acts .pens button.pen.x{background:#fff;font-size:11px;line-height:16px;text-align:center}
+.card.penning .desc{cursor:text;outline:2px dashed rgba(0,0,0,.18);outline-offset:3px;border-radius:4px}
+
+/* Ô đánh dấu việc trong ghi chú (cô 22/12): ☐/☑ trong chữ → ô bấm; giờ xong + tổng x/y ở dòng ━━ */
+.desc button.tick{display:inline-block;vertical-align:-3px;width:19px;height:19px;margin:0 3px 0 0;padding:0;border:2px solid #b08a7a;border-radius:5px;background:#fff;color:#fff;font-size:13px;font-weight:900;line-height:15px;text-align:center;cursor:pointer}
+.desc button.tick:hover{border-color:var(--mint-d);background:#effbf5}
+.desc button.tick.on{background:#2fb47c;border-color:#2fb47c}
+.desc .tickat{font-size:12px;font-weight:700;color:#2f9a6c;background:#e5f7ee;border-radius:999px;padding:0 7px;white-space:nowrap}
+.desc .tickn{font-size:12.5px;font-weight:800;color:#8a5a2a;background:#ffe9c2;border-radius:999px;padding:1px 8px;white-space:nowrap}
+.desc .tickn.all{color:#fff;background:#2fb47c}

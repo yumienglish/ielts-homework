@@ -33,10 +33,12 @@ Trang dạng bảng giống Padlet. Mỗi **pack** là một cột, và cô cùn
    Thay bằng URL vừa copy, giữ nguyên dấu nháy.
 
 6. **Bật Lịch tuần tự động** (làm 1 lần): trong Apps Script, chọn hàm **`enableScheduleSync`** rồi bấm **▶ Run**. Google sẽ hỏi thêm quyền chạy hẹn giờ, cô bấm **Allow**. Script sẽ:
-   - tìm file **Quản lý lớp học** trong Drive và đọc tab `Lop` (màu lớp) và `Lich` (lịch dạy);
-   - tạo ghi chú **📅 Lịch dạy tuần** ở hàng Ghi chú trên cùng, tô màu theo đúng màu lớp;
-   - tự đồng bộ lại **2 ngày một lần**, khoảng 6–7 giờ sáng.
+   - tìm file **Quản lý lớp học** trong Drive và **chỉ đọc** tab `Lop` (màu lớp) và `Lich` (ngày, giờ, mã lớp) — **không đọc giáo án, học phí hay danh sách học sinh**;
+   - tạo bài **📅 Lịch dạy tuần** trên bảng Ghi chú, tô màu theo đúng màu lớp;
+   - tự đồng bộ lại **6 tiếng một lần**.
    Nếu báo *không tìm thấy file*, mở file Quản lý lớp học, copy ID trong link (`/d/`**`ID`**`/edit`) và dán vào `QUAN_LY_SHEET_ID` ở đầu `Library.gs`.
+
+7. **Bật báo Zalo khi Linh đăng tài liệu / bình luận mới** (tùy chọn, không gửi email): trong Apps Script của Thư viện Yumi, mở **⚙ Cài đặt dự án → Thuộc tính tập lệnh (Script Properties)** và thêm 2 dòng `ZALO_BOT_TOKEN` và `ZALO_CHAT_ID` (lấy từ `~/.claude/zalo/`). Sau đó chạy hàm **`testZaloNotify`** để kiểm tra. (Không bao giờ dán token vào Sheet Thư viện.)
 
 > **Sửa `Library.gs` sau này:** vào **Deploy → Manage deployments → ✏️ → Version: New version → Deploy**. URL không đổi.
 >
@@ -44,10 +46,8 @@ Trang dạng bảng giống Padlet. Mỗi **pack** là một cột, và cô cùn
 
 ## B. Đăng trang
 
-Thư viện có trang web riêng ở kho GitHub **yumi-english**, địa chỉ:
+Push thư mục `d:\Syllabus` lên GitHub như các trang bài tập khác. Sau 1–2 phút trang sẽ có ở địa chỉ:
 **<https://yumienglish.github.io/yumi-english/>**
-
-Sửa thư viện (thư mục `library/`) rồi commit và push `main` lên kho `ielts-homework` như các trang bài tập khác là đủ: máy này đã cài sẵn bước tự động (`.git/hooks/pre-push`) đưa thư mục `library/` sang kho `yumi-english` trong cùng lần push. Sau 1–2 phút trang `yumi-english` tự cập nhật.
 
 Trang này **không** có link trong mục lục bài tập của học sinh, nên học sinh không thấy.
 Gửi link cho Linh qua Zalo. Lần đầu vào, mỗi người bấm **Cô** hoặc **Linh**. Máy sẽ nhớ cho các lần sau. Muốn đổi người thì bấm 🔁 **Đổi người**.
@@ -58,13 +58,8 @@ Gửi link cho Linh qua Zalo. Lần đầu vào, mỗi người bấm **Cô** ho
 
 ## Cách dùng
 
-- **Nút ＋ Thêm (góc dưới):** chọn **🗒️ Ghi chú mới** hoặc **📦 Pack mới**.
-- **Ghi chú 🗒️:** tờ note đơn giản (tiêu đề, nội dung, màu), không thuộc pack nào.
-  - Các ghi chú xếp thành hàng **trên cùng**, phía trên các pack. Mỗi lần vào trang đều **hiện đầy đủ**, bấm vào dòng tiêu đề để thu gọn khi cần.
-  - Ghi chú vẫn **thả tim, bình luận** được như bài thường. Nhấn đôi (hoặc ✏️ **Sửa**) để sửa.
-  - **Lịch dạy tuần** và **Task {MONTH}** là hai ghi chú có sẵn.
-- **Thêm bài vào pack:**
-  - Bấm **＋ Thêm** trong từng pack. Có tải file thì là bài file, dán link thì là bài link, không đính kèm gì thì là bài chữ.
+- **Thêm bài:**
+  - Bấm nút **＋ Thêm** góc dưới, hoặc **＋ Thêm** trong từng pack. Chọn 📄 File, 🔗 Link hoặc 📝 Ghi chú.
   - **Kéo thả file thẳng vào một pack** để tải lên nhanh. Có thể chọn nhiều file cùng lúc.
   - Mỗi file tối đa **20MB**. File lớn hơn, ví dụ video, thì tải lên Drive trước rồi dán link.
 - **Xem nhanh:**
@@ -76,13 +71,15 @@ Gửi link cho Linh qua Zalo. Lần đầu vào, mỗi người bấm **Cô** ho
   - Gõ `#listening` để lọc theo tag, hoặc bấm vào một tag để lọc ngay.
   - Các chip phía trên lọc theo loại (Tài liệu, Ảnh, Audio, Link, Ghi chú) và theo người đăng.
 - **Thả tim ❤️ và bình luận 💬:** mở một bài ra, bấm 🤍 để thả tim (bấm lại để bỏ). Gõ vào ô *Viết bình luận…* rồi nhấn **Enter** để gửi, **Shift+Enter** để xuống dòng. Bài nào có tim hoặc bình luận sẽ hiện số ❤️ và 💬 ngay trên dòng thu gọn. Mỗi người chỉ xóa được bình luận của chính mình (nút ✕).
-- **Lịch dạy tuần 📅:** tự lấy từ web Quản lý lớp học, luôn hiện tuần hiện tại (Thứ Hai → Chủ nhật), có tô vàng ngày hôm nay. Đổi lịch bên web Quản lý thì tối đa 2 ngày sau Thư viện tự cập nhật. Muốn cập nhật ngay, bấm **🔄 Đồng bộ** trên bài lịch.
+- **Lịch dạy tuần 📅:** tự lấy từ web Quản lý lớp học (chỉ ngày, giờ, mã lớp), luôn hiện tuần hiện tại (Thứ Hai → Chủ nhật), có tô vàng ngày hôm nay. Tự cập nhật **6 tiếng/lần**, hoặc bấm **🔄 Đồng bộ** để cập nhật ngay.
+- **Mở nhanh theo lớp từ Mia's Classroom:** thêm `?q=PET01` vào cuối link (nút **📚 Tài liệu lớp** trong Mia's Classroom tự mở đúng link này) để lọc sẵn tài liệu của lớp đó.
 - **Tên tháng tự đổi:** gõ `{MONTH}` trong tiêu đề, ví dụ `Task {MONTH}` sẽ hiện thành *Task NOVEMBER*, sang tháng 12 tự thành *Task DECEMBER*.
+- **Bút tô trên ghi chú 🖍️:** chọn bút vàng / hồng / xanh ở cuối thẻ ghi chú rồi bôi đen chữ để tô; 🧽 để bỏ màu.
+- **Ô đánh dấu việc ☐:** trong ghi chú, gõ `☐` ở đầu dòng việc. Bấm vào ô khi làm xong → ô xanh ✔ và cuối dòng tự ghi ngày giờ + người đánh dấu (vd *✔ 22/12 15:10 · Linh*); bấm lại để bỏ. Dòng tiêu đề buổi có `━━` tự hiện tổng **✔ đã xong/tổng** của các ô bên dưới.
 - **Ghi rõ lớp:** đặt mã lớp ở đầu tiêu đề và ngăn bằng ` · `, ví dụ `PET01 · Unit 6 Kahoot`. Mã lớp sẽ hiện thành nhãn có màu giống màu lớp bên lịch dạy.
 - **Ghim 📌:** bài ghim luôn nằm đầu pack. Bật bằng cách bấm ✏️ **Sửa** rồi tick **Ghim**.
 - **Màu bài:** chọn một trong 20 màu khi đăng, hoặc đổi màu sau bằng ✏️ **Sửa**. Ô gạch chéo nghĩa là không màu. Pack cũng dùng cùng bảng màu này.
 - **Chuyển pack, sửa, xóa:** bấm ✏️ **Sửa** trên bài. Khi chuyển pack, file trong Drive cũng được chuyển sang thư mục mới.
-- **Xóa nhầm? Hoàn tác trong 10 giây:** xóa bài, ghi chú, bình luận hay pack đều hiện thanh **"Đã xóa … ↶ Hoàn tác"** ở dưới màn hình. Bấm **↶ Hoàn tác** trong 10 giây là mọi thứ trở lại. Hết 10 giây mới thật sự xóa (đóng trang sớm thì vẫn xóa).
 - **Pack:**
   - Các pack xếp thành lưới, **mỗi hàng tối đa 4 pack**. Pack mới thêm vào sẽ nằm ở hàng dưới. Trên điện thoại, các pack xếp dọc.
   - Bấm **＋ Thêm pack mới** (ô cuối cùng) để tạo pack.
