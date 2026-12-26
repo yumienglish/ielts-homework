@@ -798,7 +798,7 @@ function build(){
     const b = e.target.closest('.snd'); if (!b) return;
     document.querySelectorAll('audio').forEach(a => a.pause());
     if (snd){ snd.pause(); if (sndBtnOn) sndBtnOn.classList.remove('on'); }
-    snd = new Audio(b.dataset.src); sndBtnOn = b; b.classList.add('on');
+    snd = iSnd = new Audio(b.dataset.src); sndBtnOn = b; b.classList.add('on');
     snd.onended = snd.onerror = () => b.classList.remove('on');
     snd.play().catch(() => b.classList.remove('on'));
   });
@@ -850,7 +850,7 @@ function paintInputs(){
 }
 
 const chipTxt = (ex, w) => NEXT[ex].chipAudio ? '🔊 ' + String.fromCharCode(65 + NEXT[ex].bank.indexOf(w)) : esc(w);
-let cSnd = null;
+let cSnd = null, iSnd = null; // iSnd = 🔊 từng câu đang phát
 function playChip(ex, w){ const s = NEXT[ex].chipAudio && NEXT[ex].chipAudio[w]; if (!s) return; try { if (cSnd) cSnd.pause(); cSnd = new Audio(s); cSnd.play().catch(() => {}); } catch (_) {} }
 function renderDrag(ex){
   const cfg = NEXT[ex], D = S.d[ex], used = Object.values(D);
@@ -1275,7 +1275,7 @@ function qRedo(){ // listening sai → mở lại câu sai (kéo thả: trả ch
 }
 function qNext(){
   if (!Q_FB) return; const steps = qSteps(), prev = steps[Q_FB.i]; Q_FB = null;
-  if (prev) prev.el.classList.remove('q-ok', 'q-bad'); document.querySelectorAll('audio').forEach(x => x.pause()); try { if (typeof cSnd !== 'undefined' && cSnd) cSnd.pause(); } catch (e) {} // Continue → dừng bài nghe (Linh 22/12) txStop();
+  if (prev) prev.el.classList.remove('q-ok', 'q-bad'); document.querySelectorAll('audio').forEach(x => x.pause()); if (cSnd) cSnd.pause(); if (iSnd) iSnd.pause(); txStop(); // Continue → dừng mọi bài đang phát (Linh 22/12; 27/12: cả 🔊 từng câu + transcript)
   const ni = steps.findIndex(s => !qStepDone(s)), nx = steps[ni];
   if (prev && (!nx || nx.sec !== prev.sec)){ confetti(); cheer(`🎉 Ex ${prev.ex.label || prev.ex.n} done!`); }
   qSync(); progress();
