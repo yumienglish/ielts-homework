@@ -327,7 +327,7 @@ const blankState = () => ({name:'', cls:'', t:{}, c:[], rec:null, submitted:fals
 let S = (() => { try { return Object.assign(blankState(), JSON.parse(localStorage.getItem(STORE_KEY)) || {}); } catch (e) { return blankState(); } })();
 if (!Array.isArray(S.c)) S.c = [];
 if (S.submitted && !S.r1) S.done = true; // bài đã nộp theo kiểu cũ (1 lần)
-function save(){ try { localStorage.setItem(STORE_KEY, JSON.stringify(S)); } catch (e) {} }
+function save(){ if (window.T_VIEW) return; try { localStorage.setItem(STORE_KEY, JSON.stringify(S)); } catch (e) {} }
 let RES = null;
 
 /* ============ NỘP 2 LẦN ============ */
@@ -945,7 +945,8 @@ loadRec().then(() => {
   b.textContent = '🔄 Restart (tester)';
   b.style.cssText = 'position:fixed;left:12px;bottom:12px;z-index:60;border:0;border-radius:999px;padding:10px 16px;font:800 15px Nunito,system-ui,sans-serif;background:#2b2d42;color:#fff;box-shadow:0 4px 12px rgba(0,0,0,.25);cursor:pointer';
   document.body.appendChild(b);
-  setInterval(() => { b.hidden = !(S && S.submitted && isTester()); }, 700);
+  setInterval(() => { b.hidden = !(S && S.submitted && isTester() && !window.T_VIEW); }, 700);
+  const tv = setInterval(() => { if (!isTester()) return; clearInterval(tv); const s = document.createElement('script'); s.src = '/tester.js?v=1'; document.body.appendChild(s); }, 500); // 👁 Show answers: mọi câu + đáp án (cô 30/12)
   const wipeRec = () => new Promise(res => { try {
     const r = indexedDB.open('btvn-recordings', 1);
     r.onupgradeneeded = () => r.result.createObjectStore('rec');

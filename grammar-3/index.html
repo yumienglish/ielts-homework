@@ -545,7 +545,7 @@ let S = (() => {
   try { const o = Object.assign(blankState(), JSON.parse(localStorage.getItem(STORE_KEY)) || {}); DRAG.forEach(ex => { o.d[ex] = o.d[ex] || {}; }); return o; }
   catch (e) { return blankState(); }
 })();
-function save(){ try { localStorage.setItem(STORE_KEY, JSON.stringify(S)); } catch (e) {} }
+function save(){ if (window.T_VIEW) return; try { localStorage.setItem(STORE_KEY, JSON.stringify(S)); } catch (e) {} }
 let RES = null, sel = null;
 
 /* ============ NỘP 2 LẦN ============ */
@@ -1055,10 +1055,11 @@ function confetti(){
 
 /* ============ CHẾ ĐỘ CHƠI kiểu Duolingo (cô 11/12): 1 câu / màn hình → Check (khoá câu, đúng/sai ngay + âm thanh, KHÔNG lộ đáp án) → Continue;
    🔥 chuỗi đúng, avatar cổ vũ, màn kết thúc có sao → Submit. Chỉ chạy trước lần nộp 1; điểm lần 1 = câu trả lời đầu tiên (như cũ). ============ */
-// QUEST_ALL = false → chỉ tài khoản tester (cô thử trước) hoặc máy có localStorage ielts-quest = 1 (bộ test); cô duyệt xong → true
+// QUEST_ALL = false → học sinh làm dạng danh sách (máy có localStorage ielts-quest = 1 thì chơi từng câu, dùng cho bộ test). Tester luôn thấy đủ mọi câu (cô 30/12).
 const QUEST_ALL = false;
-const qTester = () => { try { const m = window.YumiAuth && YumiAuth.ready() && YumiAuth.me(); return !!(m && ['thedukeofgamers'].includes(String(m.user || '').toLowerCase())) || localStorage.getItem('ielts-quest') === '1'; } catch (e) { return false; } };
-const qOn = () => (QUEST_ALL || qTester()) && !!S.startedAt && !S.submitted && !$('#work').hidden;
+const qTester = () => { try { const m = window.YumiAuth && YumiAuth.ready() && YumiAuth.me(); return !!(m && ['thedukeofgamers'].includes(String(m.user || '').toLowerCase())); } catch (e) { return false; } };
+const qForce = () => { try { return localStorage.getItem('ielts-quest') === '1'; } catch (e) { return false; } };
+const qOn = () => !qTester() && (QUEST_ALL || qForce()) && !!S.startedAt && !S.submitted && !$('#work').hidden;
 { let n = 0; const t = setInterval(() => { if (++n > 30) clearInterval(t); if (qOn() !== document.body.classList.contains('quest')) { qSync(); progress(); } }, 1000); } // đăng nhập xong muộn → bật chế độ chơi
 const qLocked = k => !!(S.ql && S.ql[k]);
 const Q_KEY_SEL = 'input.txt[data-k], .slot[data-k], .opts[data-k], .wohost[data-k]';
@@ -1572,7 +1573,8 @@ function boot(){
   b.textContent = '🔄 Restart (tester)';
   b.style.cssText = 'position:fixed;left:12px;bottom:12px;z-index:60;border:0;border-radius:999px;padding:10px 16px;font:800 15px Nunito,system-ui,sans-serif;background:#2b2d42;color:#fff;box-shadow:0 4px 12px rgba(0,0,0,.25);cursor:pointer';
   document.body.appendChild(b);
-  setInterval(() => { b.hidden = !(S && S.submitted && isTester()); }, 700);
+  setInterval(() => { b.hidden = !(S && S.submitted && isTester() && !window.T_VIEW); }, 700);
+  const tv = setInterval(() => { if (!isTester()) return; clearInterval(tv); const s = document.createElement('script'); s.src = '/tester.js?v=1'; document.body.appendChild(s); }, 500); // 👁 Show answers: mọi câu + đáp án (cô 30/12)
   const wipeRec = () => new Promise(res => { try {
     const r = indexedDB.open('btvn-recordings', 1);
     r.onupgradeneeded = () => r.result.createObjectStore('rec');
