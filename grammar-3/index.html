@@ -1343,7 +1343,26 @@ function renderSummary(){
 /* ============ GỬI BÀI ============ */
 let sendState = null; // null | 'sending' | 'ok' | 'err' | 'warn'
 let sendErr = '', sending = false;
+// Cô 31/12: đang gửi bài → dải báo nổi "đừng đóng trang" + trình duyệt hỏi lại khi đóng (lần 2 chỉ gửi sau khi lần 1 + ghi âm xong; đóng sớm là mất điểm lần 2)
+const unsent = () => !!(S && S.submitted && SCRIPT_URL && !SCRIPT_URL.includes('PASTE_') && (!S.sent || (S.submittedAt2 && !S.sent2)));
+let sgTimer = 0;
+function sendGuard(){
+  let b = document.getElementById('sendGuard');
+  const st = sending ? 'sending' : sendState === 'err' && unsent() ? 'err' : b && b.dataset.st === 'sending' && !unsent() ? 'ok' : '';
+  if (!st || (b && b.dataset.st === st)) return;
+  if (!b){ b = document.createElement('div'); b.id = 'sendGuard'; b.setAttribute('role', 'status'); document.body.appendChild(b); }
+  clearTimeout(sgTimer); b.dataset.st = st; b.hidden = false;
+  b.style.cssText = 'position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:58;width:max-content;max-width:calc(100vw - 24px);box-sizing:border-box;padding:13px 20px;border-radius:18px;color:#fff;font:800 17px/1.35 Nunito,system-ui,sans-serif;text-align:center;box-shadow:0 8px 24px rgba(0,0,0,.28);background:'
+    + (st === 'ok' ? '#14866d' : st === 'err' ? '#b3261e' : '#a34a00');
+  b.innerHTML = st === 'sending' ? '⏳ Sending your work… Please don’t close this page yet.'
+    : st === 'ok' ? (fixing() ? '✅ Sent!' : '✅ All sent! You can close this page now.')
+    : '⚠️ Not sent yet. Check your internet. <button type="button" style="margin-left:6px;border:0;border-radius:999px;padding:8px 16px;font:inherit;background:#fff;color:#b3261e;cursor:pointer">Send again</button>';
+  const r = b.querySelector('button'); if (r) r.onclick = send;
+  if (st === 'ok') sgTimer = setTimeout(() => { b.hidden = true; b.style.display = 'none'; b.dataset.st = ''; }, 5000);
+}
+window.addEventListener('beforeunload', e => { if (unsent()){ e.preventDefault(); e.returnValue = ''; } });
 function updateStatus(){
+  sendGuard();
   const el = $('#sendStatus'); if (!el) return;
   const allSent = S.sent && (!S.submittedAt2 || S.sent2);
   const st = allSent ? 'ok' : sendState;
